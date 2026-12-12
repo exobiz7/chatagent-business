@@ -2,8 +2,9 @@
 
 > **2026-12-12 next-release scope superseded:** [ChatAgent Business Essentials release plan](CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md) is the current development plan, following the user's request to remove unsafe development and finish the essential product quickly.
 > **R2 correction:** multiple members installing and using the product on multiple computers is a core release requirement. The original N-node, PERSONAL_NODE ownership, per-node mapping and Gateway/outbound relay contracts below remain applicable. The earlier Essentials single-node restriction is withdrawn.
+> **2026-12-13 R3 requirement:** macOS, Windows and Linux are all required. Keep the common core and implement small adapters through documented OS APIs and authenticated outbound connections. Use ordinary-user scope; do not automatically alter OS security, global network/CA/PATH, system services or virtualization settings. macOS-only assumptions below are historical implementation details, not a product scope restriction. Limited path/container-user foundation code does not establish full three-OS readiness.
 > The R5 design below is retained as history and reuse context. Its HOST_USER default/escape hatch, shared host power, broad built-in Git/filesystem effects, offline new-work authorization and Safety Compatibility Fallback are not instructions for the Essentials release. Git-based code collaboration itself remains required through supported clients/integrations.
-> Existing member/project authorization, TEAM/PRIVATE isolation, CAS, ownership, audit and recovery protections remain required. This supersession changes the plan; code containment and fixes remain explicit implementation gates in the new plan.
+> Existing member/project authorization, TEAM/PRIVATE isolation, CAS, ownership, audit and recovery protections remain required. Code containment, native OS adapters and real-device validation remain explicit implementation gates in the current plan.
 
 > Product: **ChatAgent Business — SMB Edition**
 > Target release: **v1.1.0**

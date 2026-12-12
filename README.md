@@ -1,7 +1,7 @@
 # ChatAgent Business — SMB Edition
 
 > Recorded production baseline: **PRODUCTION_ACTIVE_V1.0.0**.
-> Next release plan: **v1.1 Essentials R2 — multi-member / multi-device requirements restored; implementation/release gates pending**.
+> Next release plan: **v1.1 Essentials R3 — macOS, Windows and Linux; multiple members/devices; minimal OS changes through documented interfaces**.
 > The historical v1.0 workspace publication record is preserved below; current live runtime health was not revalidated by the 2026-12-12 source review.
 
 Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
@@ -24,7 +24,13 @@ Reuse the implemented Business core. The plan's base MCP catalog is 21 tools; se
 
 Generic HOST_USER execution, shared host power, file move/delete, offline authorization for new work, automatic fleet management and custom file synchronization stay outside the initial release. Organization/member/project authorization, PERSONAL_NODE ownership, TEAM/PRIVATE boundaries, CAS, audit and Docker isolation remain required.
 
-The current development branch contains reusable service modules and test fixtures. Production v1.1 entrypoints, real Business OAuth, authenticated multi-device transport and repeatable installation still need completion. Current node identity/native components assume macOS; Windows/Linux support is not established. The former 6–10-day single-node estimate is withdrawn pending supported-OS and transport/setup scoping. This documentation change does not itself implement those capabilities or fix the review findings.
+All three operating systems are required for the initial release. Use ordinary-user installation and small local-state/file, secret-store, container and lifecycle adapters. Reuse Keychain on macOS; design Windows user-scope DPAPI with owner DACLs and Linux libsecret/Secret Service. Use authenticated outbound HTTPS to the Gateway and an already prepared, explicitly selected official Docker backend. Do not automatically change OS security, global networking/CA/PATH, system services, WSL/virtualization settings or privileges to make the product work.
+
+R3 implements OS/architecture metadata and node-local path-shape validation without interpreting a remote path on the Gateway OS. It also rejects root, missing and malformed container UID:GID before Docker create and during isolation inspection. These are limited foundations: path shape does not prove filesystem/ACL safety, and metadata does not prove runtime readiness.
+
+Production v1.1 entrypoints, real Business OAuth, authenticated multi-device transport, repeatable installation and Windows/Linux native file/secret adapters still need completion. The former 6–10-day single-node estimate remains withdrawn. This draft does not enable three-OS product use or close the earlier HOST_USER/Git/cache/readiness/dependency findings.
+
+Run the portable foundation checks with `npm run test:business:platform`. The separate macOS/Windows/Linux CI matrix covers only these common boundaries and mocked Docker interactions; each OS still requires native effects, installation and real-device release E2E.
 
 ## Foundation
 

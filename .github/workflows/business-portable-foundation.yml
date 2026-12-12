@@ -1,0 +1,48 @@
+name: ChatAgent Business portable foundation
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/business-portable-foundation.yml'
+      - 'scripts/business/v1.1/platform/**'
+      - 'scripts/business/v1.1/runtime/business-runtime-router.mjs'
+      - 'scripts/business/v1.1/control/runtime-authorization-lease.mjs'
+      - 'scripts/business/business-exec.mjs'
+      - 'scripts/business/business-core.mjs'
+      - 'package.json'
+  push:
+    branches: [main, 'feature/**', 'feat/**']
+    paths:
+      - '.github/workflows/business-portable-foundation.yml'
+      - 'scripts/business/v1.1/platform/**'
+      - 'scripts/business/v1.1/runtime/business-runtime-router.mjs'
+      - 'scripts/business/v1.1/control/runtime-authorization-lease.mjs'
+      - 'scripts/business/business-exec.mjs'
+      - 'scripts/business/business-core.mjs'
+      - 'package.json'
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Portable contracts (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Report runtime
+        run: node --version
+      - name: Check portable path and container-user boundaries
+        # Node built-ins only: no package install, native helper, secret store,
+        # Docker daemon, arbitrary host-command effect, or deployment is exercised.
+        run: npm run test:business:platform

@@ -1,21 +1,24 @@
 ChatAgent Business — CURRENT DEVELOPMENT PLAN
-2026-12-12 KST / Essentials R2: restore mandatory multi-member / multi-device installation and collaboration.
+2026-12-13 KST / Essentials R3: macOS + Windows + Linux are mandatory; minimal OS changes through documented official interfaces.
 
 READ FIRST:
 docs/approved/CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md
 
 Reviewed GitHub development baseline: c7c68cbf55edcbf7887a51c30955c577aea73f59.
-Next unit: E0 multi-device scope containment and focused security/readiness/dependency corrections; check real OAuth, minimum authenticated transport reuse and supported-OS setup scope in parallel on day one.
+Next unit: continue E0 multi-device/three-OS adapter boundaries and security/readiness/dependency corrections; check real OAuth, minimum authenticated transport reuse and concrete OS-version/architecture prerequisites in parallel.
 Target: multiple members, each with one or more approved computers, safe project files + per-node Docker execution + TEAM/PRIVATE Continuity. R1 single-node restriction is WITHDRAWN.
 Workspace MCP app/Gateway and per-computer installed runtime are separate components. Node enrollment/approval/revoke, actual authenticated outbound request routing, device-local project mapping, setup/update/recovery and correct process-to-node follow-up routing are mandatory.
 Base MCP catalog remains 21 existing tools; this is not a cap on product capabilities. Mapping functionality is mandatory. Its two MCP tools may stay unexposed only when usable local setup exists; decide the interface in E0.
 Exclude HOST_USER, the unsafe current built-in Git/GitHub implementation, move/delete tools and cached authorization for new work during backend outages. Git-based code collaboration through supported existing clients/integrations stays mandatory.
 Defer automatic fleet management, automatic failover and custom file synchronization, NOT minimum multi-device transport.
-Current node identity/native implementation assumes macOS. Confirm team operating systems before declaring installation support. R1 6–10-day total is withdrawn; rescope transport/install/physical-device E2E before committing a new total.
-Release E2E target: member A on A1 and A2, member B on B1; two real members and three physical computers; correct route, owner isolation, TEAM code/context handoff, disconnect/revoke and upgrade/recovery.
-Source review identified three reproduced service-level security defects and one readiness logic defect. Their fixes are NOT completed by this documentation change.
+The user confirmed macOS, Windows and Linux. Do not ask whether to include them again. Existing identity/native effects remain macOS-based; OS metadata/path checks do not enable unimplemented native adapters. R1 6–10-day total is withdrawn; rescope three-OS effects/transport/install/physical-device E2E before committing a new total.
+Use ordinary-user installation and documented OS interfaces. Product-owned state/credentials and approved project paths only; no automatic system-service, global PATH/proxy/CA/firewall, security-policy, WSL/virtualization, privilege or Docker-group changes. Default auto-start OFF; officially supported user-level opt-in only when needed.
+Adapters: preserve macOS Keychain/native donor; implement Windows current-user DPAPI plus owner DACLs, Linux libsecret/Secret Service, per-OS filesystem effects, one explicitly selected official Docker backend and user lifecycle. Never replace unavailable backends with plaintext secrets or HOST_USER.
+Release E2E target: member A on A1 and A2, member B on B1; two real members and three physical computers covering macOS, Windows and Linux; correct route, owner isolation, TEAM code/context handoff, disconnect/revoke and upgrade/recovery. A three-OS portable CI matrix is not native/installation E2E.
+R3 code: runtime-platform metadata/path-shape helper and router integration; strict positive numeric container UID:GID before Docker create and at inspect, closing the newly found 0:0/missing-ID guard gap. No real Docker execution was used for those focused tests.
+Earlier HOST_USER/Git/cache/readiness/dependency findings remain open; R3 does not claim their implementation gates are closed.
 Complete the production Gateway and per-device runtime entrypoints by reusing the existing core. Fixture/probe responses do not demonstrate implemented product effects.
-No actual Business OAuth E2E, live Mac runtime verification, merge, external settings change, migration or cutover was performed in this plan revision.
+No actual Business OAuth E2E, live Mac runtime verification, Windows/Linux installation/native effects, merge, external settings change, migration or cutover was performed in this revision.
 The prior B-S6G-5L work order below is historical and is replaced by E0–E4 in the Essentials plan. Existing security boundaries remain applicable.
 
 --- HISTORICAL VERIFIED POINTER (2026-11-19) ---

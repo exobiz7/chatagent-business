@@ -16,6 +16,7 @@
     "test:business:b4": "node scripts/business/b4-audit-ops-safe-pilot-test.mjs",
     "test:business:b5": "node scripts/business/b5-isolated-standard-exec-test.mjs",
     "test:business:b6": "node scripts/business/b6-release-e2e-test.mjs",
+    "test:business:platform": "node --test scripts/business/v1.1/platform/runtime-platform.test.mjs scripts/business/v1.1/platform/container-user.test.mjs",
     "test:copy": "node scripts/l1/l6-b05-async-copy-test.mjs",
     "test:stage": "node scripts/l1/personal-copy-e2e-kill-test.mjs",
     "test:compat": "node test/compat/p8-read-adapter-test.mjs",
