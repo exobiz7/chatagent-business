@@ -1,7 +1,7 @@
 # ChatAgent Business — SMB Edition
 
 > Recorded production baseline: **PRODUCTION_ACTIVE_V1.0.0**.
-> Next release plan: **v1.1 Essentials R3 — macOS, Windows and Linux; multiple members/devices; minimal OS changes through documented interfaces**.
+> Next release plan: **v1.1 Essentials R4 — macOS, Windows and Linux; multiple members/devices; minimal OS changes through documented interfaces**.
 > The historical v1.0 workspace publication record is preserved below; current live runtime health was not revalidated by the 2026-12-12 source review.
 
 Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
@@ -20,7 +20,7 @@ Complete the team workflow: install a local runtime on each member's computers �
 
 The workspace MCP app/Gateway and each computer's installed runtime are separate product components. Multiple members, multiple approved nodes, one member with multiple computers, node lifecycle, device-local project mapping and authenticated outbound request routing are release requirements. The earlier single-node restriction is withdrawn.
 
-Reuse the implemented Business core. The plan's base MCP catalog is 21 tools; setup, enrollment, per-device mapping, transport and upgrades are required product capabilities beyond that count. MCP exposure of the two mapping tools is optional only if a usable local setup path is delivered. Keep Git-based team collaboration through supported existing clients/integrations while excluding the current unsafe built-in Git implementation.
+Reuse the implemented Business core. R4 fixes the product catalog at **23 tools**, retaining map/unmap through the existing service rather than adding a separate mapping UI. Setup, enrollment, authenticated per-device transport and upgrades remain required beyond this count. Keep Git-based team collaboration through supported existing clients/integrations while excluding the current unsafe built-in Git implementation.
 
 Generic HOST_USER execution, shared host power, file move/delete, offline authorization for new work, automatic fleet management and custom file synchronization stay outside the initial release. Organization/member/project authorization, PERSONAL_NODE ownership, TEAM/PRIVATE boundaries, CAS, audit and Docker isolation remain required.
 
@@ -28,9 +28,13 @@ All three operating systems are required for the initial release. Use ordinary-u
 
 R3 implements OS/architecture metadata and node-local path-shape validation without interpreting a remote path on the Gateway OS. It also rejects root, missing and malformed container UID:GID before Docker create and during isolation inspection. These are limited foundations: path shape does not prove filesystem/ACL safety, and metadata does not prove runtime readiness.
 
-Production v1.1 entrypoints, real Business OAuth, authenticated multi-device transport, repeatable installation and Windows/Linux native file/secret adapters still need completion. The former 6–10-day single-node estimate remains withdrawn. This draft does not enable three-OS product use or close the earlier HOST_USER/Git/cache/readiness/dependency findings.
+R4 adds the actual `business-v11-server.mjs` entrypoint with exact-resource OAuth verification, fresh session/member lookup, bounded user-scoped Supabase RPC, shared process lifetime, safe file service composition and strict health identity. The Essentials graph excludes HOST_USER, built-in Git and move/delete; denial-cache resurrection and false readiness are corrected. SDK/Zod/jose and related lockfile patches reduce the checked npm audit result to zero known findings.
 
-Run the portable foundation checks with `npm run test:business:platform`. The separate macOS/Windows/Linux CI matrix covers only these common boundaries and mocked Docker interactions; each OS still requires native effects, installation and real-device release E2E.
+Real Business OAuth issuance/registration, authenticated multi-device transport, repeatable installation and Windows/Linux native file/secret adapters remain incomplete. The CLI refuses unsupported local effects and does not return probe success. The former 6–10-day single-node estimate remains withdrawn. This draft does not enable three-OS product use.
+
+Run `npm run test:business:platform` and `npm run test:business:essentials`. The three-OS CI matrix checks common boundaries, actual local HTTP and signed test JWTs with external-authority/exec doubles; POSIX-only composition fixtures explicitly skip on Windows. A separate Ubuntu job runs `npm run test:business:essentials:postgres` against disposable PostgreSQL16. These checks do not replace native effects, installation and real-device E2E.
+
+The new entrypoint is `npm run start:business:essentials`, requiring `BUSINESS_ESSENTIALS_CONFIG` to point to explicit public configuration. See [runtime setup and current limits](docs/ops/CHATAGENT_BUSINESS_ESSENTIALS_RUNTIME.md). It does not enroll nodes, install dependencies, change OS settings, register OAuth clients or deploy automatically.
 
 ## Foundation
 

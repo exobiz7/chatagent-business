@@ -10,6 +10,7 @@ import {loadBusinessSupabaseConfig} from '../control/supabase-runtime-config.mjs
 import {MacKeychainRefreshTokenStore} from '../control/keychain-refresh-token-store.mjs';
 import {MacKeychainBackupKeyStore} from '../control/keychain-backup-key-store.mjs';
 import {BusinessSupabaseAuthSession} from '../control/supabase-auth-session.mjs';
+import {probeRuntimeHealth} from '../runtime/runtime-health.mjs';
 
 const fail=code=>{throw Error(code);};
 
@@ -37,14 +38,9 @@ function nodeProbe(cfg){
     return version;
   };
 }
-function runtimeProbe(cfg){
-  return async()=>{
-    const r=await fetch(cfg.runtimeHealthUrl,{signal:AbortSignal.timeout(1200)});
-    if(!r.ok)fail('BUSINESS_V11_LOCAL_RUNTIME_UNAVAILABLE');
-    const body=await r.json();
-    if(!body||typeof body!=='object')fail('BUSINESS_V11_LOCAL_RUNTIME_UNAVAILABLE');
-    return {ready:true,status:body.status==='live'||body.ready===true?'READY':'RESPONDING'};
-  };
+export function createBusinessV11RuntimeProbe(cfg){
+  return ()=>probeRuntimeHealth({url:cfg.runtimeHealthUrl,expectedVersion:cfg.expectedRuntimeVersion,
+    expectedInstanceId:cfg.expectedRuntimeInstanceId});
 }
 function continuityProbe(authSession,cfg){
   return async()=>{
@@ -61,10 +57,10 @@ export function createBusinessV11OperatorFromConfig(configPath){
     service:authCfg.keychainService,account:authCfg.projectRef});
   const authSession=new BusinessSupabaseAuthSession({url:authCfg.url,publishableKey:authCfg.publishableKey,tokenStore});
   const keyStore=new MacKeychainBackupKeyStore({binary:authCfg.keychainHelper,binarySha256:authCfg.keychainHelperSha256,
-    account:cfg.organizationId,service:cfg.backupKeyService});
+    backupRef:cfg.organizationId,service:cfg.backupKeyService});
   const maintenance=maintenanceFromEnvironment(cfg);
   return new BusinessV11Operator({organizationId:cfg.organizationId,backupsDir:cfg.backupsDir,keyStore,maintenance,
-    runtimeProbe:runtimeProbe(cfg),continuityProbe:continuityProbe(authSession,cfg),nodeVersionProbe:nodeProbe(cfg)});
+    runtimeProbe:createBusinessV11RuntimeProbe(cfg),continuityProbe:continuityProbe(authSession,cfg),nodeVersionProbe:nodeProbe(cfg)});
 }
 
 async function main(){

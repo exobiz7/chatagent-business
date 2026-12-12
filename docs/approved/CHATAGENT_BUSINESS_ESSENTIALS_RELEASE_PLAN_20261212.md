@@ -1,4 +1,4 @@
-# ChatAgent Business Essentials — 수정 개발계획 R3
+# ChatAgent Business Essentials — 수정 개발계획 R4 / E0 구현
 
 > 수정 기준일: **2026-12-13 KST** (원래 소스 검토: 2026-12-12)
 >
@@ -8,11 +8,11 @@
 >
 > R3 사용자 확정: **macOS·Windows·Linux 모두 첫 출시 필수**. 일반 사용자 범위와 문서화된 공식 API·시스템 호출·인증된 연결을 사용하며 OS 설정 변경을 최소화한다.
 >
-> 상태: **계획·어댑터 경계 수정 / 공통 경로 기반과 컨테이너 사용자 검사 보강 / 제품 구현·출시 게이트 미완료**
+> 상태: **E0 보안·통합 코어 구현 / 실제 MCP 진입점·23개 도구 연결 / 외부 OAuth·원격 전달·세 OS 제품 출시 게이트 미완료**
 >
 > 다음 출시 목표: **v1.1 Essentials — 세 OS의 팀원별 멀티 디바이스 + 안전한 프로젝트 작업 + 팀 작업 문맥**
 >
-> R1/R2는 문서 변경이었다. R3는 아래 명시한 제한된 기반 코드도 포함한다. Windows/Linux 파일 효과·자격 저장·설치·실제 OAuth·원격 통신 또는 운영 배포를 완료했다는 선언이 아니다.
+> R1/R2는 문서 변경, R3는 공통 경로·컨테이너 사용자 기반이었다. R4는 사용자의 구현 지시에 따라 실제 Essentials MCP 서버·인증·서비스 조립과 보안 수정을 추가한다. Windows/Linux native 효과·자격 저장·설치·실제 OAuth·원격 통신·운영 배포 완료를 뜻하지 않는다.
 
 ## 1. 이번 결정
 
@@ -55,7 +55,7 @@ R3는 지원 OS를 **macOS·Windows·Linux**로 확정한다. 공통 인증·노
 | 안전한 파일 기능 | 경로 경계·프로필·해시 CAS·native 효과 모듈 존재 | 파일 조회·생성·교체·patch만 연결 |
 | ISOLATED 실행 | 기존 BusinessExecManager와 v1.1 소유권 adapter 존재 | 유일한 제품 실행 경로로 연결 |
 | HOST_USER·semantic Git | 구현은 존재하지만 아래 보안 문제가 확인됨 | Essentials 배포 surface·dispatch·service wiring에서 제외 |
-| v1.1 제품용 MCP 서버 | 시험용 fixture/matrix 서버는 다수 있으나 운영용 통합 진입점은 확인되지 않음 | Gateway용 MCP 진입점과 각 PC runtime bootstrap을 연결 |
+| v1.1 제품용 MCP 서버 | R4에서 `business-v11-server.mjs`와 Essentials 조립 구현. fixture fallback 없음 | 실제 OAuth 발급·등록 및 authenticated outbound runtime transport 연결 |
 | 운영 CLI·설치 | v1.1 status/doctor/backup/restore 구현 존재. 제품 installer/updater·Start/Stop 연결은 완성 확인 안 됨 | 각 기기 설치·등록·프로젝트 연결·업데이트·해제와 제품 생명주기 완성 |
 | OAuth·consent·Gateway/relay | 실제 OAuth 미완료. relay는 same-process queue 프로토타입이 확인되며 제품용 원격 transport 완성은 확인 안 됨 | 실제 Business 앱과 각 PC 사이의 인증된 요청·응답 E2E 완성 |
 
@@ -77,19 +77,20 @@ SEC-01–03은 임시 로컬 fixture에서 재현했다. REL-01은 직접 코드
 
 ### 의존성 검토를 과장하지 않는 기준
 
-현재 lockfile로 `npm audit --omit=dev --json`을 실행한 결과는 **취약 패키지 항목 9개: Critical 1 / High 3 / Moderate 5**, 종료 코드 1이다. 이는 9개 문제가 현재 macOS 제품에서 모두 악용된다는 의미가 아니다. Critical `cross-spawn` 경고에는 Windows 조건이 있으며, SDK의 OAuth client advisory는 SDK로 만든 서버에 자동 적용되지 않는다.
+R1 검토 lockfile에서는 **취약 패키지 항목 9개: Critical 1 / High 3 / Moderate 5**, 종료 코드 1이었다. R4에서 관련 의존성을 갱신한 뒤 같은 `npm audit --omit=dev --json`은 **0개, 종료 코드 0**을 반환했다. 이는 해당 시점 audit 데이터베이스 기준이며 제품 전체 보안 인증이 아니다.
 
-직접 의존성은 SDK `1.30.0`, Zod `4.4.3`이다. 점검 시 audit가 제시한 동일 major 업데이트 후보는 SDK `1.32.2`, Zod `4.6.7`이다. 실제 변경 시점에 다시 확인해 lockfile에 고정하고 관련 회귀만 수행한다. `npm audit fix --force`는 사용하지 않는다.
+R4 직접 의존성은 SDK **`1.32.2`**, Zod **`4.6.7`**, 직접 사용하는 jose **`6.3.1`**로 고정했다. cross-spawn/body-parser/fast-uri/hono/@hono/node-server/ip-address/qs의 허용 범위 내 패치도 lockfile에 반영했다. 설치 스크립트와 `npm audit fix --force`는 사용하지 않았다.
 
 MCP 공식 GHSA-46jr-4wx8-v453은 패키지 업데이트만으로 충분하지 않다고 명시한다. 지원 버전의 `maxToolInputElements`를 유한값으로 설정하고, 실제 도구 크기에 맞는 HTTP body·JSON-RPC batch·처리시간 제한도 적용한다. 익명 요청은 SDK 도구 dispatch 전에 인증 경계에서 거절한다. 운영 서버에 대한 DoS 공격 재현은 하지 않는다.
 
-## 5. Essentials 제품 범위 — 기본 MCP 21개와 필수 설치·협업 기능
+## 5. Essentials 제품 범위 — 확정 MCP 23개와 필수 설치·협업 기능
 
-숫자 자체가 목표가 아니다. 아래는 사용자 작업용 MCP surface의 기본안 21개이며, 기존 후보 18개를 노출하지 않는 구성이다. **제품의 전체 필수 기능이 MCP 도구 21개로 끝난다는 뜻은 아니다.** 설치·등록·승인·연결·기기별 mapping·원격 transport·업데이트는 제품 내부와 setup 경로에서 반드시 제공한다. 21개에 맞추려고 이 기능들을 제외하지 않는다.
+R4/E0에서는 기존 map/unmap을 재사용하는 편이 별도 설정 UI 개발보다 작고 기기별 연결에 필수라고 판단하여 **23개로 확정**했다. 기존 39개 후보 중 HOST_USER 1개, 내장 Git/GitHub 13개, move/delete 2개를 제외한다. 설치·등록·승인·연결·원격 transport·업데이트는 이 도구 수와 별개의 필수 제품 기능이다.
 
 | 묶음 | 도구 수 | 사용자 가치 |
 | --- | --- | --- |
 | 상태·실제 멤버·승인 노드 확인 | 3 | 연결과 실행 대상 확인 |
+| 기기별 프로젝트 map/unmap | 2 | 승인 root 아래 기존 디렉터리 연결·revision 조건부 해제 |
 | 파일 조회·안전한 변경 | 8 | 읽기, 해시 확인, 생성, 조건부 수정 |
 | 팀 작업 문맥 | 6 | task, checkpoint, 완료, 검색, handoff |
 | 격리 실행 | 4 | 시작, 상태, 출력, 소유 작업 중단 |
@@ -100,6 +101,8 @@ MCP 공식 GHSA-46jr-4wx8-v453은 패키지 업데이트만으로 충분하지 �
 business_get_status
 member_get_profile
 runtime_list_nodes
+runtime_map_project
+runtime_unmap_project
 fs_list_directory
 fs_get_path_info
 fs_read_file
@@ -126,7 +129,7 @@ process_terminate_job
 - 각 팀원의 PC는 `PERSONAL_NODE`로 등록하고, 해당 소유자만 그 PC에서 작업을 실행한다. 한 멤버가 여러 PERSONAL_NODE를 소유할 수 있다. 선택적 공용 실행 노드는 기존 `SHARED_NODE` 계약과 전용 OS 계정을 사용하며 shared host power를 OFF로 고정한다.
 - 팀 사용자는 각자의 실제 인증 신원으로 접속한다. 운영자 한 명의 토큰·공용 member ID·복제한 node ID를 모든 PC에서 사용하지 않는다. TEAM 문맥 공유는 타인의 PC 실행권을 부여하지 않으며, PRIVATE는 명시적으로 허용된 멤버에게만 보인다.
 - **기기별 project map/unmap 기능은 필수**다. 팀원 본인이 등록한 기기의 승인 workspace root 아래에서 로컬 setup으로 연결하고, 조직 정책·기기 소유권·프로젝트 인가·mapping revision을 적용한다. root 승인 범위 확대와 node 승인·철회는 기존 관리자 계약을 따른다.
-- `runtime_map_project`/`runtime_unmap_project`의 **MCP 노출만 선택 사항**이다. 기본안은 실제로 사용 가능한 local setup을 제공한다. 단지 내부 모듈이나 수작업 JSON 편집만 존재하는 상태를 대안 완료로 세지 않는다. E0에서 기존 두 도구 재사용이 더 작고 사용성상 필요하다고 확인되면 동일 권한 경계를 유지해 23개로 조정할 수 있다.
+- `runtime_map_project`/`runtime_unmap_project`는 **R4에서 출시 allowlist에 포함**한다. map은 명시한 기기·승인 root·기존 디렉터리·operation UUID를, unmap은 양의 expectedMappingRevision을 요구한다. Git 호출을 유발하는 `expectedGitRemoteUrl` 인자는 제품 schema와 runtime 양쪽에서 거부한다. 기기 등록·root 승인은 별도 최소 setup으로 계속 구현해야 한다.
 - 적격 노드가 0개이면 실행 불가, 1개이면 기존 계약에 따라 선택, 2개 이상이면 `runtimeNodeId`를 명시한다. 지정 노드가 offline/폐기 상태이면 다른 PC에서 자동 대체 실행하지 않는다. 한 PC의 장애 때문에 다른 정상 PC의 작업까지 전역 잠금으로 막지 않으며 실행 제한은 각 runtime에 적용한다.
 - READ_ONLY는 파일 읽기, SAFE는 안전한 파일 변경, STANDARD는 여기에 격리 실행을 추가한다. 모델이 보낸 root/profile/owner 값으로 권한을 만들지 않는다.
 - 실행은 기존 Docker 경로만 사용한다. non-root, network none, read-only rootfs, capability 제거, no-new-privileges, PID/CPU/memory/output/time 제한, 선택된 프로젝트만 mount, `.git` 읽기 전용, Docker socket·운영 자격증명 미노출을 유지한다.
@@ -210,7 +213,7 @@ Docker Desktop/WSL/가상화나 rootless prerequisite가 준비되지 않은 PC�
 | 플랫폼 거절 후 다른 이름·annotation·generic exec로 같은 효과를 실행하는 fallback | 개발 금지 | 실제 효과를 축소하거나 지원되는 방식으로 구현. 정당한 schema 호환성 수정도 서버 검증과 정확한 의미를 유지해야 함 |
 | 현재 내장 Git/GitHub 13개 도구 | 첫 출시에서 제외 | 위험 구현은 차단. **Git 기반 팀 코드 협업과 각 PC의 소스 갱신은 필수 유지**, 기존 Git/공식 연동으로 실제 흐름 제공 |
 | `fs_move_path`, `fs_delete_path` | 연기 | 파일 읽기·생성·수정만으로 핵심 흐름 충족. 파괴적 변경 검증 범위 축소 |
-| `runtime_map_project`, `runtime_unmap_project`의 MCP 노출 | 선택 | 기기별 map/unmap **기능은 필수**. local setup이 실제 완성돼야 미노출 가능. 두 도구를 복원할지 E0에서 확정 |
+| `runtime_map_project`, `runtime_unmap_project`의 MCP 노출 | 포함(R4 확정) | 별도 mapping UI를 새로 만들지 않고 기존 두 도구를 재사용. 소유자·프로젝트·revision 경계 유지 |
 | 자동 fleet 관리·자동 failover·독자 파일 동기화 플랫폼 | 연기 | **각 PC 설치·등록·인가·기본 Gateway/relay·멀티 노드 요청 전달은 첫 출시 필수** |
 | OS 보안 설정 변경·권한 상승·방화벽/CA/WSL 자동 변경으로 호환성 확보 | 제외 | 일반 사용자 범위의 공식 adapter를 사용. 필요한 외부 prerequisite는 상태와 공식 준비 방법을 안내 |
 | cloud 장애 중 신규 쓰기/실행, 오래된 권한 재사용 | Essentials에서 제거 | 권한 폐기 뒤 재허용과 상태 복잡성 방지 |
@@ -317,6 +320,27 @@ R2에서는 기존 node lifecycle·mapping·route·identity·relay probe·실기
 
 R3의 작은 보강 외 제품 통합·OAuth·원격 transport·세 OS native 효과·설치와 앞선 보안 조치는 계속 개발 대상이다. OS별 실제 검증 없이 identity의 macOS 제한이나 native helper 경계를 풀지 않았다.
 
+### R4/E0 실제 구현 — 2026-12-13
+
+| 변경 | 구현 및 검증 범위 |
+| --- | --- |
+| 출시용 MCP 조립 | `business-v11-server.mjs` → `essentials/application.mjs` → `mcp-server.mjs`. 23개 고정 catalog와 명시적 dispatcher. 제외 도구 직접 호출 거부. HOST_USER·semantic Git·move/delete service를 제품 조립에 포함하지 않음 |
+| 안전 파일 재사용 | 기존 서비스의 8개 공통 메서드를 `BusinessSafeFileService`로 분리. legacy broad service는 상속해 기존 계약 유지. 제품에는 Create/Replace/Mkdir helper 6개 설정만 전달 |
+| 권한 cache | 명시 거절·잘못된 응답·invalidate 뒤 캐시 및 늦게 도착한 allow 무효화. Essentials는 `requireFresh:true`; outage에서 신규 작업 거절 |
+| 실제 OAuth 수신 경계 | jose 서명, issuer, 단일 exact resource audience, client allowlist, 만료·발급시각, subject/session UUID, authenticated/non-anonymous 확인. 매 요청 active-session/member RPC. synthetic `resource` claim은 요구하지 않음 |
+| 사용자 RPC | 고정 same-project HTTPS/publishable key, 실제 사용자 bearer의 요청별 closure, 12개 RPC allowlist. redirect 거부, 요청/응답 크기 및 전체 deadline. 실제 token 발급 계약 확인은 아직 필요 |
+| 신규 SQL | `bc_auth_session_context()`가 같은 사용자 auth.sessions + not_after + 기존 활성 멤버십 확인. authenticated만 execute; 외부 DB에는 미적용 |
+| 런타임 수명·노드 | process manager는 앱 단위 1회 초기화. 요청별 ALS context, actor 고정, local PERSONAL_NODE fresh 승인·소유권·mapping. 다른 노드 자동 실행 금지. 기존 process ID의 후속 조회에 같은 manager 재사용 |
+| 부팅·readiness | 일반 사용자, loopback endpoint 선점 후 runtime 초기화. 중복 기동이 기존 작업 정리를 먼저 수행하지 않음. 제품/version/instance/strict ready/fixture:false 확인. helper pin과 exec 초기화 없이 READY 금지 |
+| 입력 제한 | 인증 후 SDK 진입. body 2 MiB, 원소 4,096, JSON depth 32, batch 거부, body deadline 10초, 동시 요청 32. SDK 두 제한 옵션도 명시. Host/Origin 검증 |
+| 의존성 | SDK1.32.2/Zod4.6.7/jose6.3.1 및 관련 transitive 패치. 최신 실행 audit 0건 |
+| 로컬 집중 검증 | Linux/Node24.24.0에서 Essentials **60/60 PASS**, 플랫폼 **5/5 PASS**, 기존 safe-file 계약·ops 계약 PASS. 실제 HTTP MCP와 실제 서명 테스트 JWT 사용; Supabase·exec는 테스트 대역 |
+| native/SQL 검증 구분 | 로컬 PostgreSQL test는 Docker 부재로 `SQL NOT_EXECUTED`. macOS degraded-continuity 시험은 Linux에 `/usr/bin/clang`이 없어 compile 진입에서 실패; native 결과로 계산하지 않음. CI는 세 OS common suite와 별도 Ubuntu PostgreSQL16 실제 migration job, 기존 macOS native 회귀를 수행 |
+
+SEC-01/02는 **Essentials 연결에서 제외한 상태**이며 legacy 모듈 자체를 안전하다고 판정한 것이 아니다. SEC-03/REL-01/DEP-01은 위 코드 조치를 구현했다. AUTH-01은 수신 코드·테스트까지 구현했으며 **실제 Biz OAuth 발급/로그인/E2E는 미완료**다. R4 서버는 probe 성공 응답으로 미구현 기능을 대체하지 않는다.
+
+현재 로컬 효과 adapter는 기존 macOS 경계만 연결한다. Windows/Linux에서는 공통 MCP/auth/continuity 코어를 시험할 수 있으나, 로컬 효과 설정은 `BUSINESS_NATIVE_ADAPTER_UNAVAILABLE`로 거절한다. 공통 CI 통과를 세 OS 제품 완성으로 계산하지 않는다. 실행은 [Essentials runtime 운영 메모](../ops/CHATAGENT_BUSINESS_ESSENTIALS_RUNTIME.md)를 따른다.
+
 ## 10. 근거와 다음 작업
 
 ### 저장소 근거
@@ -336,6 +360,7 @@ R3의 작은 보강 외 제품 통합·OAuth·원격 transport·세 OS native �
 - [relay 의미 프로토타입](../../scripts/business/v1.1/bs0-architecture-probe.mjs): 실제 transport가 아님
 - [node lifecycle SQL](../../supabase/migrations/20261007190000_business_v11_bs1_runtime_node_lifecycle.sql): 상태 조회가 last_seen_at를 갱신하므로 실제 접속 증거와 구분
 - [B-S5A 논리 참가자 검증](../verification/v1.1/B_S5A_DISTRIBUTED_TEAM_NODE_SECURITY_REPORT_20261012.md), [B-S5B 코드 협업 기록](../verification/v1.1/B_S5B_REMOTE_COLLAB_GITHUB_E2E_REPORT_20261012.md): 실제 여러 PC 설치·접속 완료의 증거가 아님
+- [R4 실제 제품 진입점](../../scripts/business/v1.1/business-v11-server.mjs), [Essentials 구현](../../scripts/business/v1.1/essentials/), [운영 메모](../ops/CHATAGENT_BUSINESS_ESSENTIALS_RUNTIME.md)
 - [R3 플랫폼/경로 기반](../../scripts/business/v1.1/platform/runtime-platform.mjs), [집중 경로 테스트](../../scripts/business/v1.1/platform/runtime-platform.test.mjs)
 - [컨테이너 사용자 검사](../../scripts/business/v1.1/platform/container-user.mjs), [Docker mock 회귀](../../scripts/business/v1.1/platform/container-user.test.mjs), [기존 실행 관리자 적용](../../scripts/business/business-exec.mjs)
 - [세 OS common CI](../../.github/workflows/business-portable-foundation.yml): native/제품 E2E와 분리
@@ -344,6 +369,8 @@ R3의 작은 보강 외 제품 통합·OAuth·원격 transport·세 OS native �
 
 - [MCP Authorization Security Considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations): 수신자 바인딩, HTTPS, PKCE, token passthrough 금지
 - [Supabase OAuth token security](https://supabase.com/docs/guides/auth/oauth-server/token-security): 기본 token 예시와 OIDC scope/RLS 권한 구분
+- [Custom Access Token Hook](https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook): 등록된 claims.client_id에만 exact MCP audience 적용. refresh에서도 같은 client 분기, 나머지 client claims 보존
+- [Supabase sessions](https://supabase.com/docs/guides/auth/sessions): session_id와 auth.sessions 존재 검사. 별도 inactivity/time-box 정책은 실제 설정 확인 필요
 - [MCP SDK validation memory advisory](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-46jr-4wx8-v453): SDK 업데이트와 입력 원소·요청 크기 제한 병행
 - [MCP SDK HTTP body/batch advisory](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-f897-62hf-6gxq)
 - [MCP SDK OAuth client advisory](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-6qxp-vccf-f47h): OAuth client 사용 조건에 해당할 때 적용
@@ -353,4 +380,4 @@ R3의 작은 보강 외 제품 통합·OAuth·원격 transport·세 OS native �
 - [Secret Service](https://specifications.freedesktop.org/secret-service/latest/description.html), [XDG directories](https://specifications.freedesktop.org/basedir/latest/), [Linux openat2](https://man7.org/linux/man-pages/man2/openat2.2.html)
 - [Docker Windows 설치·prerequisite](https://docs.docker.com/desktop/setup/install/windows-install/), [Docker rootless resource limits](https://docs.docker.com/engine/security/rootless/tips/)
 
-**다음 작업은 E0의 남은 보안/통합 작업과 세 OS adapter 구현이다.** 이번 공통 경로·컨테이너 사용자 보강을 재사용하고 제품 allowlist·차단 경로·cache·readiness·의존성을 처리한다. 실제 OAuth·remote transport 재사용·확정된 세 OS의 구체적 설치 환경을 함께 확인해 일정을 재산정한다. E1은 Gateway와 각 PC runtime의 실제 연결, E3는 OS별 file/secret/설치 효과를 완성한다. 자동 fleet 플랫폼이나 추가 fixture 플랫폼을 먼저 만들지 않는다.
+**다음 작업은 실제 OAuth 발급 계약 확정·최소 authenticated outbound transport와 Windows/Linux adapter다.** R4의 단일 실제 MCP 조립을 재사용한다. 실제 public resource/client/callback 확인, same-project audience 발급·세션 RPC 적용을 검증한 뒤 기기별 인증된 요청 전달을 연결한다. Windows/Linux 파일·DPAPI/Secret Service·설치 및 2명/3대 실기기 E2E를 출시 필수로 유지한다. AUTH-01의 실환경 검증, E1/E2/E3/E4를 완료로 올리지 않는다. 새 fixture 플랫폼·범용 host 도구·fleet 관리로 범위를 넓히지 않는다.

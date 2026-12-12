@@ -1,25 +1,25 @@
-ChatAgent Business — CURRENT DEVELOPMENT PLAN
-2026-12-13 KST / Essentials R3: macOS + Windows + Linux are mandatory; minimal OS changes through documented official interfaces.
+ChatAgent Business — CURRENT IMPLEMENTATION HANDOFF
+2026-12-13 KST / Essentials R4: E0 security/core implemented; three-OS product release remains incomplete.
 
 READ FIRST:
 docs/approved/CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md
+docs/ops/CHATAGENT_BUSINESS_ESSENTIALS_RUNTIME.md
 
-Reviewed GitHub development baseline: c7c68cbf55edcbf7887a51c30955c577aea73f59.
-Next unit: continue E0 multi-device/three-OS adapter boundaries and security/readiness/dependency corrections; check real OAuth, minimum authenticated transport reuse and concrete OS-version/architecture prerequisites in parallel.
-Target: multiple members, each with one or more approved computers, safe project files + per-node Docker execution + TEAM/PRIVATE Continuity. R1 single-node restriction is WITHDRAWN.
-Workspace MCP app/Gateway and per-computer installed runtime are separate components. Node enrollment/approval/revoke, actual authenticated outbound request routing, device-local project mapping, setup/update/recovery and correct process-to-node follow-up routing are mandatory.
-Base MCP catalog remains 21 existing tools; this is not a cap on product capabilities. Mapping functionality is mandatory. Its two MCP tools may stay unexposed only when usable local setup exists; decide the interface in E0.
-Exclude HOST_USER, the unsafe current built-in Git/GitHub implementation, move/delete tools and cached authorization for new work during backend outages. Git-based code collaboration through supported existing clients/integrations stays mandatory.
-Defer automatic fleet management, automatic failover and custom file synchronization, NOT minimum multi-device transport.
-The user confirmed macOS, Windows and Linux. Do not ask whether to include them again. Existing identity/native effects remain macOS-based; OS metadata/path checks do not enable unimplemented native adapters. R1 6–10-day total is withdrawn; rescope three-OS effects/transport/install/physical-device E2E before committing a new total.
-Use ordinary-user installation and documented OS interfaces. Product-owned state/credentials and approved project paths only; no automatic system-service, global PATH/proxy/CA/firewall, security-policy, WSL/virtualization, privilege or Docker-group changes. Default auto-start OFF; officially supported user-level opt-in only when needed.
-Adapters: preserve macOS Keychain/native donor; implement Windows current-user DPAPI plus owner DACLs, Linux libsecret/Secret Service, per-OS filesystem effects, one explicitly selected official Docker backend and user lifecycle. Never replace unavailable backends with plaintext secrets or HOST_USER.
-Release E2E target: member A on A1 and A2, member B on B1; two real members and three physical computers covering macOS, Windows and Linux; correct route, owner isolation, TEAM code/context handoff, disconnect/revoke and upgrade/recovery. A three-OS portable CI matrix is not native/installation E2E.
-R3 code: runtime-platform metadata/path-shape helper and router integration; strict positive numeric container UID:GID before Docker create and at inspect, closing the newly found 0:0/missing-ID guard gap. No real Docker execution was used for those focused tests.
-Earlier HOST_USER/Git/cache/readiness/dependency findings remain open; R3 does not claim their implementation gates are closed.
-Complete the production Gateway and per-device runtime entrypoints by reusing the existing core. Fixture/probe responses do not demonstrate implemented product effects.
-No actual Business OAuth E2E, live Mac runtime verification, Windows/Linux installation/native effects, merge, external settings change, migration or cutover was performed in this revision.
-The prior B-S6G-5L work order below is historical and is replaced by E0–E4 in the Essentials plan. Existing security boundaries remain applicable.
+Working PR: #10, docs/business-essentials-plan-20261212; preserve stacked #6-#9 and production main.
+Implementation baseline before this batch: 9a49691eee5f27ab5858ccfd431de3eb7a6fc4ad. Read actual branch HEAD/CI before continuing.
+User authorized implementation of the approved minimal product, including macOS, Windows and Linux. Do not ask again whether to include these OSes.
+R4 actual server: scripts/business/v1.1/business-v11-server.mjs -> essentials/application.mjs -> mcp-server.mjs.
+Product catalog: 23 (previous base21 + required map/unmap2). Exclude HOST_USER1, Git/GitHub13, move/delete2. Git collaboration remains via existing clients/integrations.
+Safe file base extraction reuses 8 methods; broad legacy service extends it. Product has no move/delete/native Git-effect service imports. expectedGitRemoteUrl is rejected by schema and local runtime.
+SEC-03: denial/malformed/invalidation fences cached and pending grants; Essentials always requireFresh. REL-01: exact product/version/instance/ready/fixture:false. DEP-01: SDK1.32.2/Zod4.6.7/jose6.3.1 and transitive patches; npm audit --omit=dev returned0.
+Auth: actual verifier checks signature, issuer, single exact MCP audience, registered client, time, subject/session IDs, authenticated and non-anonymous; fresh active-session/member callback. No invented resource/scope claim. Same-user token only to fixed same-project RPC; request closures retain tokens privately.
+New migration: 20261212093000_business_essentials_auth_session_context.sql. External DB NOT changed. Actual resource/client/callback and per-client resource-audience issuance remain to verify/configure; no generic aud fallback.
+Shared local process service initializes once per application and uses request-specific AsyncLocalStorage. Endpoint is bound before manager init; owner namespace is Essentials+node+instance+port. Never create/close manager per MCP call.
+Current actual local-effect adapter remains macOS. Windows/Linux local effects are unavailable, not falsely ready. Keep approved DPAPI current-user+DACL / libsecret-Secret Service / official filesystem+container+user-lifecycle adapter work mandatory.
+Local verification: Essentials60/60, portable5/5, existing semantic-file contract and ops contract PASS. macOS degraded test could not compile in Linux (/usr/bin/clang absent); do not count as PASS. Local PostgreSQL NOT_EXECUTED (Docker unavailable); CI Ubuntu SQL job must execute without skip. See exact-head CI for actual hosted results.
+NEXT: finish real issuer/client/resource issuance + migration validation, minimum authenticated outbound node-bound transport, Windows/Linux file/secret/state adapters, repeatable user-scope setup/update/uninstall, and 2-member/3-computer E2E covering all3OS.
+No fleet platform, extra fixture platform, automatic failover/replay, shared host power, global network/CA/PATH/security/WSL changes or privilege escalation. Default auto-start OFF.
+R1 single-node/6-10day total remains withdrawn. This batch does not merge/deploy/register apps/change production OAuth or claim product release ready.
 
 --- HISTORICAL VERIFIED POINTER (2026-11-19) ---
 ChatAgent Business v1.1 — PRIOR VERIFIED POINTER

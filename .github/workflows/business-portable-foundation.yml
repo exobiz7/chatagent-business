@@ -5,30 +5,40 @@ on:
     paths:
       - '.github/workflows/business-portable-foundation.yml'
       - 'scripts/business/v1.1/platform/**'
-      - 'scripts/business/v1.1/runtime/business-runtime-router.mjs'
+      - 'scripts/business/v1.1/essentials/**'
+      - 'scripts/business/v1.1/business-v11-server.mjs'
+      - 'scripts/business/v1.1/runtime/**'
+      - 'scripts/business/v1.1/ops/**'
       - 'scripts/business/v1.1/control/runtime-authorization-lease.mjs'
+      - 'supabase/migrations/**'
       - 'scripts/business/business-exec.mjs'
       - 'scripts/business/business-core.mjs'
       - 'package.json'
+      - 'package-lock.json'
   push:
     branches: [main, 'feature/**', 'feat/**']
     paths:
       - '.github/workflows/business-portable-foundation.yml'
       - 'scripts/business/v1.1/platform/**'
-      - 'scripts/business/v1.1/runtime/business-runtime-router.mjs'
+      - 'scripts/business/v1.1/essentials/**'
+      - 'scripts/business/v1.1/business-v11-server.mjs'
+      - 'scripts/business/v1.1/runtime/**'
+      - 'scripts/business/v1.1/ops/**'
       - 'scripts/business/v1.1/control/runtime-authorization-lease.mjs'
+      - 'supabase/migrations/**'
       - 'scripts/business/business-exec.mjs'
       - 'scripts/business/business-core.mjs'
       - 'package.json'
+      - 'package-lock.json'
 
 permissions:
   contents: read
 
 jobs:
   portable:
-    name: Portable contracts (${{ matrix.os }})
+    name: Portable core (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +52,28 @@ jobs:
           node-version: '24'
       - name: Report runtime
         run: node --version
+      - name: Install locked dependencies without scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check portable path and container-user boundaries
-        # Node built-ins only: no package install, native helper, secret store,
-        # Docker daemon, arbitrary host-command effect, or deployment is exercised.
         run: npm run test:business:platform
+      - name: Check Essentials auth, MCP and request boundaries
+        # Real local HTTP and signed test JWTs; external authority/exec are test
+        # doubles. POSIX fixture cases skip on Windows. No native write, secret
+        # store, Docker exec, public deployment or physical-device claim.
+        run: npm run test:business:essentials
+
+  auth-postgres:
+    name: Essentials authority SQL (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply and verify auth migration in disposable PostgreSQL
+        # Docker is required here. No external database, host mount, published
+        # container port or silent skip is permitted by this runner.
+        run: npm run test:business:essentials:postgres
