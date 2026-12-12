@@ -1,5 +1,9 @@
 # ChatAgent Business v1.1 — Accepted Design
 
+> **2026-12-12 next-release scope superseded:** [ChatAgent Business Essentials release plan](CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md) is the current development plan, following the user's request to remove unsafe development and finish the essential product quickly.
+> The R5 design below is retained as history and reuse context. Its HOST_USER default/escape hatch, shared host power, broad Git/filesystem effects, multi-node release scope, offline new-work authorization and Safety Compatibility Fallback are not instructions for the Essentials release.
+> Existing member/project authorization, TEAM/PRIVATE isolation, CAS, ownership, audit and recovery protections remain required. This supersession changes the plan; code containment and fixes remain explicit implementation gates in the new plan.
+
 > Product: **ChatAgent Business — SMB Edition**
 > Target release: **v1.1.0**
 > Design status: **ACCEPTED DESIGN — R5 B-S0 LOCALLY VALIDATED / LIVE CANARY PENDING**
@@ -14,7 +18,7 @@
 
 ## 1. Purpose
 
-This document is the canonical accepted design for ChatAgent Business v1.1.0.
+This document records the earlier broad accepted design for ChatAgent Business v1.1.0. The linked 2026-12-12 Essentials plan now controls the next release scope and work order.
 
 It supersedes conflicting planning assumptions in the earlier v1.1 Supabase Continuity handoff/roadmap, especially assumptions that v1.1 must preserve:
 
@@ -27,7 +31,7 @@ It supersedes conflicting planning assumptions in the earlier v1.1 Supabase Cont
 - no Git mutation;
 - no general project-local delete/rename.
 
-Those earlier documents remain useful historical/reference material for Supabase transaction, migration, backup, and recovery design, but this Accepted Design controls when they conflict.
+Those earlier documents remain historical/reference material for Supabase transaction, migration, backup, and recovery design. For next-release conflicts, the 2026-12-12 Essentials plan controls over this R5 design.
 
 Business v1.0.0 production remains frozen until the final v1.1 cutover gate.
 

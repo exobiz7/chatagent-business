@@ -1,4 +1,20 @@
-ChatAgent Business v1.1 — LATEST VERIFIED POINTER
+ChatAgent Business — CURRENT DEVELOPMENT PLAN
+2026-12-12 KST / Essentials scope revision after repository/source review.
+
+READ FIRST:
+docs/approved/CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md
+
+Reviewed GitHub development baseline: c7c68cbf55edcbf7887a51c30955c577aea73f59.
+Next unit: E0 scope containment and focused security/readiness/dependency corrections; begin real OAuth feasibility check in parallel on day one.
+Target: 21 existing essential tools; safe project files + Docker-only execution + TEAM/PRIVATE Continuity; one organization and one approved runtime.
+Exclude HOST_USER, all built-in Git/GitHub tools, map/unmap tools, move/delete tools, and cached authorization for new work during backend outages from the release path.
+Source review identified three reproduced service-level security defects and one readiness logic defect. Their fixes are NOT completed by this documentation change.
+Existing core is to be reused. Add one production entrypoint; fixture/probe responses do not demonstrate implemented product effects.
+No actual Business OAuth E2E, live Mac runtime verification, merge, external settings change, migration or cutover was performed in this plan revision.
+The prior B-S6G-5L work order below is historical and is replaced by E0–E4 in the Essentials plan. Existing security boundaries remain applicable.
+
+--- HISTORICAL VERIFIED POINTER (2026-11-19) ---
+ChatAgent Business v1.1 — PRIOR VERIFIED POINTER
 2026-11-19 KST / B-S6G-5K — OAuth issuer compatibility and evidence-only gates.
 Canonical Mac Studio repo: /Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business
 Branch feat/business-v1.1-bs3-runtime-routing. Verify actual git HEAD/upstream, PR #9 Draft and exact-head CI first.

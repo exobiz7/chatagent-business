@@ -1,7 +1,8 @@
 # ChatAgent Business — SMB Edition
 
-> Status: **PRODUCTION_ACTIVE_V1.0.0**
-> Private AIspace workspace publish and post-publish production smoke completed successfully.
+> Recorded production baseline: **PRODUCTION_ACTIVE_V1.0.0**.
+> Next release plan: **v1.1 Essentials — plan revised; implementation/release gates pending**.
+> The historical v1.0 workspace publication record is preserved below; current live runtime health was not revalidated by the 2026-12-12 source review.
 
 Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
 
@@ -10,7 +11,16 @@ Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
 - Product specification: `docs/product/CHATAGENT_BUSINESS_PRODUCT_SPECIFICATION_v1.0.0.md`
 - User manual: `docs/manual/CHATAGENT_BUSINESS_USER_MANUAL_v1.0.0.md`
 - Release record: `docs/release/CHATAGENT_BUSINESS_RELEASE_v1.0.0.md`
-- v1.1 Accepted Design (implementation target): `docs/approved/CHATAGENT_BUSINESS_V1_1_ACCEPTED_DESIGN_20261005.md`
+- **Current development plan:** [ChatAgent Business Essentials release plan](docs/approved/CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md)
+- Earlier broad v1.1 design (historical; next-release scope superseded): [v1.1 Accepted Design](docs/approved/CHATAGENT_BUSINESS_V1_1_ACCEPTED_DESIGN_20261005.md)
+
+## Next release: Essentials
+
+Complete one workflow: authenticated project access → safe file edit → isolated test → output → shared checkpoint → resume in a new conversation.
+
+Reuse the implemented Business core and expose the 21 tools specified in the current plan. The next release excludes generic HOST_USER execution, built-in Git/GitHub tools, dynamic mapping mutations, file move/delete, and offline authorization for new work. It keeps organization/member/project authorization, TEAM/PRIVATE boundaries, CAS, audit, and Docker isolation.
+
+The current development branch contains service modules and test fixtures. A production v1.1 entrypoint and real Business OAuth integration still need completion. This documentation change does not itself disable existing code or fix the review findings; the plan defines those implementation gates explicitly.
 
 ## Foundation
 
@@ -18,7 +28,7 @@ Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
 - Functional lineage: Personal v1.0.0 `d3279ee948f44f6b8bc66d446be52dc085983eee`
 - Runtime baseline: Node `24.21.0`
 - Release version: `1.0.0`
-- GitHub: `exobiz7/chatagent-business` (Private)
+- GitHub: `exobiz7/chatagent-business` (Public according to repository metadata checked 2026-12-12; distinct from private workspace app publication)
 - P7/P8/P9 remain read-only reference inputs; no wholesale P8 merge.
 
 ## Fixed v1.0.0 MCP contract — 17 tools
@@ -189,8 +199,8 @@ B6 local release-candidate hardening is complete: E1–E6, backup/restore, previ
 rollback rehearsal, exact 17-tool contract, release-candidate runtime Doctor/Start/Stop,
 and effect-minimized local smoke all pass.
 
-External release validation is complete. `exobiz7/chatagent-business` is the private GitHub
-repository, tunnel `tunnel_6abe54973cb48191a1c54c50ede05748` is live for AIspace workspace
+The historical v1.0 release record reports external validation completed. The GitHub
+repository is now public according to the 2026-12-12 metadata check. That release record reports tunnel `tunnel_6abe54973cb48191a1c54c50ede05748` live for AIspace workspace
 `d4b71d66-372a-4cff-ad5f-07a3cdbaa55c`, the Draft canaries passed, the final-icon app was
 privately published, and the published app passed the effect-minimized production smoke.
 
