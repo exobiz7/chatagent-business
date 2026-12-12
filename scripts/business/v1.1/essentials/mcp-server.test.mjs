@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import http from 'node:http';
+import net from 'node:net';
 import {generateKeyPair,SignJWT,decodeJwt} from 'jose';
 import {createHash} from 'node:crypto';
 import {LATEST_PROTOCOL_VERSION} from '@modelcontextprotocol/sdk/types.js';
@@ -147,7 +148,11 @@ test('excluded tool names and actor injection are rejected by the actual MCP bou
 test('body, batch, element and depth limits reject before dispatch',async t=>{
   const f=await fixture(t),a=await token();
   const batch=await f.request([rpc('tools/list')],{bearer:a});assert.equal(batch.status,400);
-  const large=await f.request(' '.repeat(ESSENTIALS_HTTP_LIMITS.bodyBytes+1),{bearer:a,raw:true});assert.equal(large.status,413);
+  let large;
+  await assert.doesNotReject(async()=>{
+    large=await f.request(' '.repeat(ESSENTIALS_HTTP_LIMITS.bodyBytes+1),{bearer:a,raw:true});
+  },'declared oversized upload must receive an HTTP response');
+  assert.equal(large.status,413);
   const chunked=await new Promise((resolve,reject)=>{
     const request=http.request(f.base+'/mcp',{method:'POST',headers:{authorization:'Bearer '+a,
       'content-type':'application/json','transfer-encoding':'chunked'}},response=>{
@@ -166,6 +171,31 @@ test('body, batch, element and depth limits reject before dispatch',async t=>{
   const depth=await f.request(rpc('tools/call',{name:'fs_read_file',arguments:nested}),{bearer:a});
   assert.equal(depth.status,400);assert.equal(depth.body.error,'BUSINESS_INPUT_LIMIT');
   const encoding=await f.request(Buffer.from([0xff]),{bearer:a,raw:true});assert.equal(encoding.status,400);
+  assert.equal(f.calls.length,0);
+});
+
+test('rejected unfinished upload receives its error and cannot retain a connection indefinitely',{timeout:5000},async t=>{
+  const f=await fixture(t),a=await token();
+  const socket=net.createConnection({host:'127.0.0.1',port:f.app.server.address().port});
+  t.after(()=>socket.destroy());
+  let response='',receivedBeforeClose=false;
+  const closed=new Promise((resolve,reject)=>{
+    socket.once('error',reject);socket.once('close',resolve);
+    socket.on('data',chunk=>{
+      response+=chunk.toString('utf8');
+      assert.ok(response.length<4096);
+      if(response.includes('{"error":"BUSINESS_BODY_LIMIT"}'))receivedBeforeClose=!socket.destroyed;
+    });
+    socket.once('connect',()=>socket.write([
+      'POST /mcp HTTP/1.1',`Host: 127.0.0.1:${f.app.server.address().port}`,
+      'Authorization: Bearer '+a,'Content-Type: application/json',
+      `Content-Length: ${ESSENTIALS_HTTP_LIMITS.bodyBytes+1}`,'',''
+    ].join('\r\n')));
+  });
+  await closed;
+  assert.match(response,/^HTTP\/1\.1 413 /);
+  assert.match(response,/\{"error":"BUSINESS_BODY_LIMIT"\}/);
+  assert.equal(receivedBeforeClose,true);
   assert.equal(f.calls.length,0);
 });
 

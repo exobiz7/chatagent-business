@@ -8,7 +8,8 @@ import {createRuntimeHealth,ESSENTIALS_RUNTIME_VERSION} from '../runtime/runtime
 
 export const ESSENTIALS_HTTP_LIMITS=Object.freeze({
   bodyBytes:2*1024*1024,toolInputElements:4096,jsonDepth:32,
-  bodyTimeoutMs:10000,concurrentRequests:32
+  bodyTimeoutMs:10000,concurrentRequests:32,
+  rejectedBodyDrainBytes:4*1024*1024,rejectedBodyDrainTimeoutMs:1000
 });
 const fail=code=>{throw Error(code);};
 const result=value=>({content:[{type:'text',text:JSON.stringify(value)}],structuredContent:value});
@@ -17,12 +18,30 @@ const json=(res,status,body,headers={})=>{
     'x-content-type-options':'nosniff',...headers});
   res.end(JSON.stringify(body));
 };
-const rejectBody=(res,status,error,req)=>{
-  // Let Node finish the Connection: close response. Destroying the request at
-  // 'finish' can reset the Windows TCP socket before the client receives 413.
-  // No rejected body is buffered or parsed; the server request deadline remains.
-  req.resume();
-  json(res,status,{error},{connection:'close'});
+const rejectBody=async(res,status,error,req)=>{
+  if(res.destroyed)return;
+  // Drain a bounded tail before completing the rejection. Ending a Connection:
+  // close response during upload can reset Windows sockets before 413 is read.
+  // Discard only within a byte/time budget; never buffer or parse rejected data.
+  await new Promise(resolve=>{
+    if(req.readableEnded||req.destroyed)return resolve();
+    let bytes=0,done=false;
+    const finish=()=>{
+      if(done)return;done=true;clearTimeout(timer);
+      req.off('data',onData);req.off('end',finish);req.off('close',finish);
+      req.off('error',finish);res.off('close',finish);
+      req.pause();resolve();
+    };
+    const onData=chunk=>{
+      bytes+=chunk.length;
+      if(bytes>=ESSENTIALS_HTTP_LIMITS.rejectedBodyDrainBytes)finish();
+    };
+    const timer=setTimeout(finish,ESSENTIALS_HTTP_LIMITS.rejectedBodyDrainTimeoutMs);
+    timer.unref();
+    req.on('data',onData);req.once('end',finish);req.once('close',finish);
+    req.once('error',finish);res.once('close',finish);req.resume();
+  });
+  if(!res.destroyed&&!res.writableEnded)json(res,status,{error},{connection:'close'});
 };
 function trustedUrl(value){
   let url;try{url=new URL(value);}catch{fail('BUSINESS_SERVER_CONFIG_INVALID');}
@@ -162,15 +181,15 @@ export function createEssentialsMcpServer({
       }
       if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??'')||
         (req.headers['content-encoding']??'identity')!=='identity')
-        return rejectBody(res,415,'BUSINESS_CONTENT_TYPE_INVALID',req);
+        return await rejectBody(res,415,'BUSINESS_CONTENT_TYPE_INVALID',req);
       const length=req.headers['content-length'];
       if(length!==undefined&&(!/^\d+$/.test(length)||Number(length)>limits.bodyBytes))
-        return rejectBody(res,413,'BUSINESS_BODY_LIMIT',req);
+        return await rejectBody(res,413,'BUSINESS_BODY_LIMIT',req);
       let body;
       try{body=await readBody(req,limits);assertBoundedRpc(body,limits);}
       catch(error){
         const code=String(error?.message);
-        return rejectBody(res,code==='BUSINESS_BODY_TIMEOUT'?408:code==='BUSINESS_BODY_LIMIT'?413:400,
+        return await rejectBody(res,code==='BUSINESS_BODY_TIMEOUT'?408:code==='BUSINESS_BODY_LIMIT'?413:400,
           /^BUSINESS_[A-Z_]+$/.test(code)?code:'BUSINESS_BODY_INVALID',req);
       }
       const control=controlPlane.forSession(auth,token);
