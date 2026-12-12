@@ -1,0 +1,176 @@
+# ChatAgent Business Essentials runtime — R4 implementation
+
+2026-12-13 KST. Current scope is the actual MCP/auth/service core. Multi-device
+transport, native Windows/Linux effects, repeatable installation and physical
+device release E2E are still required by the approved release plan.
+
+## Entry point
+
+```text
+npm run start:business:essentials
+```
+
+Set `BUSINESS_ESSENTIALS_CONFIG` to an absolute path to a UTF-8 JSON configuration
+file. The file contains public configuration, approved local paths and binary
+hashes only. Access tokens, refresh tokens, service-role keys and host-execution
+options are rejected by the schema. There is no default public resource,
+OAuth client, user identity or mock success fallback.
+
+The common entrypoint can run on the three target OSes in an ordinary user
+session. Its current local-effect bootstrap accepts macOS only; requesting a
+Windows/Linux local effect adapter fails with
+`BUSINESS_NATIVE_ADAPTER_UNAVAILABLE`. Running only the common server does not
+make a computer available as an installed execution node.
+
+## Required public configuration
+
+| Key | Required value |
+| --- | --- |
+| `schemaVersion` | `1` |
+| `instanceId` | Stable UUID assigned to this installation; do not copy between PCs |
+| `supabaseUrl` | Exact configured `https://<project>.supabase.co` project |
+| `publishableKey` | That project's `sb_publishable_...` key; never a service-role key |
+| `resource` | Exact HTTPS MCP resource URL ending in `/mcp` |
+| `clientIds` | Non-empty array of actual registered OAuth client IDs |
+| `port` | Fixed unprivileged loopback port, 1024–65535 |
+| `allowedOrigins` | Optional exact HTTPS origins; default permits the resource origin only |
+| `localRuntime` | Optional pre-provisioned macOS runtime configuration below |
+
+The issuer is fixed to the same Supabase project's `/auth/v1`. Its trusted JWKS
+URL is derived from that configured issuer, never from a token's URL claims.
+The server binds `127.0.0.1`; it does not open a LAN listener, start a tunnel,
+install a service or alter firewall, CA, proxy, PATH or virtualization settings.
+An explicitly configured outbound HTTPS tunnel may publish the endpoint while
+the MCP application still verifies every incoming user request.
+
+The endpoint is claimed before local exec initialization, so duplicate starts
+on the same configured port cannot first clean up the active instance's jobs.
+Do not run the same installation with modified instance/port settings as an
+ad-hoc failover mechanism. Start/Stop tooling and installed ownership management
+remain part of the upcoming setup work.
+
+## OAuth and authority prerequisite
+
+`essentials/oauth-auth.mjs` verifies RS256/ES256 signature, exact issuer, a
+**single resource audience**, allowed `client_id`, expiry/issued-at, UUID subject
+and session, authenticated role and non-anonymous identity. It then performs a
+fresh active-session/member lookup for every request. Tokens never appear in
+profile, status, health or startup logs.
+
+The new migration
+`supabase/migrations/20261212093000_business_essentials_auth_session_context.sql`
+adds `bc_auth_session_context()` with no caller-supplied identity arguments. It
+checks same-user `auth.sessions`, nullable `not_after` and existing active
+Business membership. It must be applied through the established deployment
+workflow; this implementation batch has not applied it to an external database.
+
+Supabase's generic `aud=authenticated` token is deliberately rejected. The
+actual registered MCP client needs its resource audience issuance contract
+verified. The official Custom Access Token Hook can branch on
+`event.claims.client_id`, preserving all unrelated clients and all other claims;
+that branch must also work when tokens refresh. No custom JWT `resource` or tool
+`scope` claim is invented. The exact Biz callback/client/resource values and
+live provider/PostgREST behavior remain to be verified before functional staging.
+
+The runtime sends a verified user token only to the same configured Supabase
+project's fixed RPC allowlist. There is no general token forwarding proxy,
+service-role runtime or cached authorization fallback. Configured inactivity or
+other session policies require their own real configuration verification; a
+session row's presence alone is not proof of every possible session policy.
+
+## Pre-provisioned macOS local runtime
+
+`localRuntime` accepts only these fields:
+
+| Key | Meaning |
+| --- | --- |
+| `nodeIdentityPath` | Existing owner-private macOS node identity file |
+| `mappingStateDir` | Existing initialized `LocalWorkspaceRegistry` state |
+| `auditStateDir` | Existing owner-private `BusinessLocalEffectAudit` state |
+| `bindingStateDir` | Existing owner-private isolated process binding state |
+| `workspaceRoots` | Array of `{workspaceRootId, path, label?}`; approved roots only |
+| `nativeConfig` | Exact Create/Replace/Mkdir helper paths and SHA-256 hashes |
+| `exec` | Optional selected Docker binary/hash and prepared image identity |
+
+`nativeConfig` keys are `nativeCreateBinary`, `nativeCreateSha256`,
+`nativeReplaceBinary`, `nativeReplaceSha256`, `nativeMkdirBinary`,
+`nativeMkdirSha256`. No move/delete helpers or test-hook configuration is passed
+to the product file service. Startup checks the helper owner, private mode,
+executable permission, canonical path and hash. Existing effect wrappers also
+recheck their boundary before each effect.
+
+`exec` keys are `dockerBinary`, `dockerSha256`, `imageRef`, `imageId`.
+The configured image must already exist and satisfy the existing isolated
+execution contract. UID and GID must both be positive. The product does not
+install Docker or change the user's Docker/OS privileges. Missing or failed exec
+configuration yields unavailable process tools and overall `ready:false`.
+
+No initialization flag silently creates or replaces an existing identity,
+mapping, audit or binding state. Minimum setup/enroll/approve flows must provide
+these states before the runtime is an installable product. Hand-editing JSON is
+not considered completion of that installation requirement.
+
+Each file/process request validates the current project policy and fresh node
+state. Local effects are restricted to this approved, owned `PERSONAL_NODE`.
+Another node ID is rejected, never interpreted as a path on this host. The
+current local composition does not claim multi-node outbound transport or shared
+node execution is implemented.
+
+## Tools and process lifetime
+
+The fixed 23 tools comprise status/profile/nodes (3), map/unmap (2), safe files
+(8), continuity (6) and isolated process lifecycle (4). The 16 removed candidate
+tools are absent from `tools/list` and cannot reach effects by direct name.
+`runtime_map_project` cannot accept `expectedGitRemoteUrl`; native Git helpers
+are not an alternative path into the product.
+
+The isolated manager lives for the application lifetime. Per-request contexts
+carry current authorization through `AsyncLocalStorage`; status/output/terminate
+reuse the original process binding. They never create an independent manager or
+accept an arbitrary host PID. Shutdown closes a successfully initialized manager
+once. Failed initialization does not trigger an additional owner-wide cleanup.
+
+The existing isolated runtime handles bounded jobs and owned cleanup; process
+replay across a restart is not automatic. `UNCERTAIN`/committed-audit failures are
+returned with `retryable:false`. Continuity state does not grant execution rights.
+
+## Readiness and limits
+
+`GET /healthz` returns product, version, instance UUID, a strict `ready` boolean
+and `fixture:false`. Full local readiness requires validated mapping, helper and
+audit state plus a successful exec initialization. Common-server-only startup
+reports `ready:false`. Health is not a device-authentication proof or a three-OS
+release-readiness certificate.
+
+Operator schemaVersion 2 retains compatibility but now needs both
+`expectedRuntimeVersion: "1.1.0-essentials"` and `expectedRuntimeInstanceId` to
+recognize this runtime. Legacy configs without that pair report
+`RUNTIME_IDENTITY_NOT_CONFIGURED` without a network probe. Other instances,
+fixtures, redirects, false readiness and oversized/late health bodies fail closed.
+
+MCP requests authenticate before body parsing. Limits are 2 MiB raw body,
+4,096 input elements, depth 32, no JSON-RPC batches, 10 seconds for body receipt
+and 32 concurrent requests. The SDK's body and element options are also set.
+Trusted Host/Origin checks remain active. Upstream RPC requests/responses have
+independent 256 KiB/1 MiB bounds and an end-to-end deadline. No automatic retry
+is added to effect requests.
+
+## Verification
+
+```text
+npm run test:business:platform
+npm run test:business:essentials
+npm run test:business:essentials:postgres
+```
+
+The first two run common contracts, actual local HTTP and real signed test JWTs.
+External Supabase and exec use explicit test doubles. POSIX composition fixtures
+skip on Windows and never count as Windows native-effect evidence. The last
+command requires Docker and applies real SQL to a unique disposable PostgreSQL16
+container with no published port, host mount or external DB connection string.
+Only an explicit local `--allow-unavailable` direct invocation can report Docker
+absence as `SQL NOT_EXECUTED`; CI invokes the required form without that option.
+
+Release still requires actual OAuth, each OS's file/state/secret/installation
+effects, a working authenticated outbound node connection, and the specified
+two-member/three-physical-computer workflow.

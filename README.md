@@ -1,7 +1,8 @@
 # ChatAgent Business — SMB Edition
 
-> Status: **PRODUCTION_ACTIVE_V1.0.0**
-> Private AIspace workspace publish and post-publish production smoke completed successfully.
+> Recorded production baseline: **PRODUCTION_ACTIVE_V1.0.0**.
+> Next release plan: **v1.1 Essentials R4 — macOS, Windows and Linux; multiple members/devices; minimal OS changes through documented interfaces**.
+> The historical v1.0 workspace publication record is preserved below; current live runtime health was not revalidated by the 2026-12-12 source review.
 
 Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
 
@@ -10,7 +11,30 @@ Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
 - Product specification: `docs/product/CHATAGENT_BUSINESS_PRODUCT_SPECIFICATION_v1.0.0.md`
 - User manual: `docs/manual/CHATAGENT_BUSINESS_USER_MANUAL_v1.0.0.md`
 - Release record: `docs/release/CHATAGENT_BUSINESS_RELEASE_v1.0.0.md`
-- v1.1 Accepted Design (implementation target): `docs/approved/CHATAGENT_BUSINESS_V1_1_ACCEPTED_DESIGN_20261005.md`
+- **Current development plan:** [ChatAgent Business Essentials release plan](docs/approved/CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md)
+- Earlier broad v1.1 design (historical; next-release scope superseded): [v1.1 Accepted Design](docs/approved/CHATAGENT_BUSINESS_V1_1_ACCEPTED_DESIGN_20261005.md)
+
+## Next release: Essentials
+
+Complete the team workflow: install a local runtime on each member's computers → authenticate/enroll/map/select a device → safe file edit and isolated test on that device → share code through Git and context through TEAM continuity → resume as another authorized member or on another approved device.
+
+The workspace MCP app/Gateway and each computer's installed runtime are separate product components. Multiple members, multiple approved nodes, one member with multiple computers, node lifecycle, device-local project mapping and authenticated outbound request routing are release requirements. The earlier single-node restriction is withdrawn.
+
+Reuse the implemented Business core. R4 fixes the product catalog at **23 tools**, retaining map/unmap through the existing service rather than adding a separate mapping UI. Setup, enrollment, authenticated per-device transport and upgrades remain required beyond this count. Keep Git-based team collaboration through supported existing clients/integrations while excluding the current unsafe built-in Git implementation.
+
+Generic HOST_USER execution, shared host power, file move/delete, offline authorization for new work, automatic fleet management and custom file synchronization stay outside the initial release. Organization/member/project authorization, PERSONAL_NODE ownership, TEAM/PRIVATE boundaries, CAS, audit and Docker isolation remain required.
+
+All three operating systems are required for the initial release. Use ordinary-user installation and small local-state/file, secret-store, container and lifecycle adapters. Reuse Keychain on macOS; design Windows user-scope DPAPI with owner DACLs and Linux libsecret/Secret Service. Use authenticated outbound HTTPS to the Gateway and an already prepared, explicitly selected official Docker backend. Do not automatically change OS security, global networking/CA/PATH, system services, WSL/virtualization settings or privileges to make the product work.
+
+R3 implements OS/architecture metadata and node-local path-shape validation without interpreting a remote path on the Gateway OS. It also rejects root, missing and malformed container UID:GID before Docker create and during isolation inspection. These are limited foundations: path shape does not prove filesystem/ACL safety, and metadata does not prove runtime readiness.
+
+R4 adds the actual `business-v11-server.mjs` entrypoint with exact-resource OAuth verification, fresh session/member lookup, bounded user-scoped Supabase RPC, shared process lifetime, safe file service composition and strict health identity. The Essentials graph excludes HOST_USER, built-in Git and move/delete; denial-cache resurrection and false readiness are corrected. SDK/Zod/jose and related lockfile patches reduce the checked npm audit result to zero known findings.
+
+Real Business OAuth issuance/registration, authenticated multi-device transport, repeatable installation and Windows/Linux native file/secret adapters remain incomplete. The CLI refuses unsupported local effects and does not return probe success. The former 6–10-day single-node estimate remains withdrawn. This draft does not enable three-OS product use.
+
+Run `npm run test:business:platform` and `npm run test:business:essentials`. The three-OS CI matrix checks common boundaries, actual local HTTP and signed test JWTs with external-authority/exec doubles; POSIX-only composition fixtures explicitly skip on Windows. A separate Ubuntu job runs `npm run test:business:essentials:postgres` against disposable PostgreSQL16. These checks do not replace native effects, installation and real-device E2E.
+
+The new entrypoint is `npm run start:business:essentials`, requiring `BUSINESS_ESSENTIALS_CONFIG` to point to explicit public configuration. See [runtime setup and current limits](docs/ops/CHATAGENT_BUSINESS_ESSENTIALS_RUNTIME.md). It does not enroll nodes, install dependencies, change OS settings, register OAuth clients or deploy automatically.
 
 ## Foundation
 
@@ -18,7 +42,7 @@ Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
 - Functional lineage: Personal v1.0.0 `d3279ee948f44f6b8bc66d446be52dc085983eee`
 - Runtime baseline: Node `24.21.0`
 - Release version: `1.0.0`
-- GitHub: `exobiz7/chatagent-business` (Private)
+- GitHub: `exobiz7/chatagent-business` (Public according to repository metadata checked 2026-12-12; distinct from private workspace app publication)
 - P7/P8/P9 remain read-only reference inputs; no wholesale P8 merge.
 
 ## Fixed v1.0.0 MCP contract — 17 tools
@@ -189,8 +213,8 @@ B6 local release-candidate hardening is complete: E1–E6, backup/restore, previ
 rollback rehearsal, exact 17-tool contract, release-candidate runtime Doctor/Start/Stop,
 and effect-minimized local smoke all pass.
 
-External release validation is complete. `exobiz7/chatagent-business` is the private GitHub
-repository, tunnel `tunnel_6abe54973cb48191a1c54c50ede05748` is live for AIspace workspace
+The historical v1.0 release record reports external validation completed. The GitHub
+repository is now public according to the 2026-12-12 metadata check. That release record reports tunnel `tunnel_6abe54973cb48191a1c54c50ede05748` live for AIspace workspace
 `d4b71d66-372a-4cff-ad5f-07a3cdbaa55c`, the Draft canaries passed, the final-icon app was
 privately published, and the published app passed the effect-minimized production smoke.
 

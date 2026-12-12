@@ -16,6 +16,7 @@
     "test:business:b4": "node scripts/business/b4-audit-ops-safe-pilot-test.mjs",
     "test:business:b5": "node scripts/business/b5-isolated-standard-exec-test.mjs",
     "test:business:b6": "node scripts/business/b6-release-e2e-test.mjs",
+    "test:business:platform": "node --test scripts/business/v1.1/platform/runtime-platform.test.mjs scripts/business/v1.1/platform/container-user.test.mjs",
     "test:copy": "node scripts/l1/l6-b05-async-copy-test.mjs",
     "test:stage": "node scripts/l1/personal-copy-e2e-kill-test.mjs",
     "test:compat": "node test/compat/p8-read-adapter-test.mjs",
@@ -92,12 +93,16 @@
     "test:business:bs6g5h": "node scripts/business/v1.1/bs6g5h-hosting-and-oauth-admission-test.mjs",
     "test:business:bs6g5i": "node scripts/business/v1.1/bs6g5i-static-consent-preview-test.mjs",
     "test:business:bs6g5j": "node scripts/business/v1.1/bs6g5j-oauth-token-admission-test.mjs",
-    "test:business:bs6g5k": "node scripts/business/v1.1/bs6g5k-auth-evidence-gate-test.mjs"
+    "test:business:bs6g5k": "node scripts/business/v1.1/bs6g5k-auth-evidence-gate-test.mjs",
+    "test:business:essentials": "node --test scripts/business/v1.1/essentials/application.test.mjs scripts/business/v1.1/essentials/authorization-cache.test.mjs scripts/business/v1.1/essentials/control-plane.test.mjs scripts/business/v1.1/essentials/local-runtime.test.mjs scripts/business/v1.1/essentials/mcp-server.test.mjs scripts/business/v1.1/essentials/oauth-auth.test.mjs scripts/business/v1.1/essentials/runtime-health.test.mjs",
+    "test:business:essentials:postgres": "node scripts/business/v1.1/essentials/oauth-session-postgres-test.mjs",
+    "start:business:essentials": "node scripts/business/v1.1/business-v11-server.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.30.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@supabase/supabase-js": "2.117.2",
+    "jose": "6.3.1",
     "pg": "8.23.1",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   }
 }

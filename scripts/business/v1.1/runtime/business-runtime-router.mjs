@@ -1,4 +1,5 @@
 import {assertRuntimeAuthorization} from '../control/runtime-authorization-lease.mjs';
+import {assertNodeLocalPathShape} from '../platform/runtime-platform.mjs';
 
 const SLUG=/^[a-z0-9][a-z0-9._-]{0,63}$/;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,9 +17,12 @@ const normalizedNode=node=>{
 
 const normalizedMapping=(mapping,nodeId,projectId)=>{
   if(!mapping||typeof mapping!=='object'||Array.isArray(mapping)||mapping.runtimeNodeId!==nodeId||
-     mapping.projectId!==projectId||!Number.isSafeInteger(mapping.mappingRevision)||mapping.mappingRevision<1||
-     typeof mapping.canonicalPath!=='string'||!mapping.canonicalPath.startsWith('/'))
+     mapping.projectId!==projectId||!Number.isSafeInteger(mapping.mappingRevision)||mapping.mappingRevision<1)
     fail('BUSINESS_RUNTIME_MAPPING_INVALID');
+  // Platform comes from trusted node-local mapping metadata, never MCP args.
+  // Validate only its wire shape here; the node owns filesystem/ACL validation.
+  try{assertNodeLocalPathShape(mapping.canonicalPath,{platform:mapping.platform});}
+  catch{fail('BUSINESS_RUNTIME_MAPPING_INVALID');}
   return mapping;
 };
 
@@ -34,6 +38,7 @@ function authorizeRouteEntry(entry,{projectId,toolName,controlReachable,nowMs}){
     nodeType:node.nodeType,
     mappingRevision:mapping.mappingRevision,
     localProjectRoot:mapping.canonicalPath,
+    ...(mapping.platform===undefined?{}:{platform:mapping.platform}),
     workspaceRootId:mapping.workspaceRootId,
     workspaceRelativePath:mapping.workspaceRelativePath,
     authorizationSource:authorization.source,

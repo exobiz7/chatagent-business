@@ -8,6 +8,7 @@ import {createHash,randomBytes} from "node:crypto";
 import {EventEmitter} from "node:events";
 import {setTimeout as delay} from "node:timers/promises";
 import {authorizeProjectTool} from "./business-core.mjs";
+import {parseNonRootContainerUser} from "./v1.1/platform/container-user.mjs";
 
 const LIMITS=Object.freeze({
  running:1,sessions:32,retentionMs:15*60*1000,
@@ -166,11 +167,11 @@ function labelValue(labels,key){return labels&&typeof labels[key]==="string"?lab
 function verifyIsolation({dockerBinary,imageId,containerId,ownerId,instanceId,sessionId,projectId,hostRoot,gitPresent}){
  const i=dockerInspect(dockerBinary,containerId);
  const hc=i.HostConfig??{},cfg=i.Config??{},labels=cfg.Labels??{};
+ try{parseNonRootContainerUser(cfg.User);}catch{fail("EXEC_ISOLATION_INVALID");}
  if(i.Image!==imageId||hc.ReadonlyRootfs!==true||hc.NetworkMode!=="none"||hc.Privileged===true||
     !Array.isArray(hc.CapDrop)||!hc.CapDrop.map(String).some(x=>x.toUpperCase()==="ALL")||
     Number(hc.PidsLimit)<=0||Number(hc.PidsLimit)>LIMITS.pids||
-    !Array.isArray(hc.SecurityOpt)||!hc.SecurityOpt.some(x=>String(x).startsWith("no-new-privileges"))||
-    cfg.User==="0"||cfg.User==="root"||cfg.User==="")
+    !Array.isArray(hc.SecurityOpt)||!hc.SecurityOpt.some(x=>String(x).startsWith("no-new-privileges")))
   fail("EXEC_ISOLATION_INVALID");
  if(labelValue(labels,"chatagent.business.product")!=="ChatAgentBusiness"||
     labelValue(labels,"chatagent.business.owner")!==ownerId||
@@ -325,6 +326,7 @@ export class BusinessExecManager{
   cleanInt(timeoutMs,1000,LIMITS.timeoutMs,"EXEC_TIMEOUT_INVALID");
   cleanInt(yieldTimeMs,0,30000,"EXEC_YIELD_INVALID");
   cleanInt(maxOutputBytes,1,LIMITS.outputBytes,"EXEC_OUTPUT_LIMIT_INVALID");
+  const containerUser=parseNonRootContainerUser(String(uid())+":"+String(gid())).user;
   if(this.failed||this.closed)fail("EXEC_CLEANUP_FAILED");
   this.prune();
   if(this.starting||[...this.sessions.values()].some(s=>!s.finishedAt)||
@@ -349,7 +351,7 @@ export class BusinessExecManager{
     "--network","none","--read-only",
     "--pids-limit",String(LIMITS.pids),"--memory",LIMITS.memory,"--cpus",LIMITS.cpus,
     "--security-opt","no-new-privileges=true","--cap-drop","ALL",
-    "--user",String(uid())+":"+String(gid()),"--workdir",containerCwd,
+    "--user",containerUser,"--workdir",containerCwd,
     "--tmpfs","/tmp:rw,nosuid,nodev,size="+LIMITS.tmpBytes+",mode=1777",
     "--log-driver","json-file","--log-opt","max-size=2m","--log-opt","max-file=1",
     "--mount","type=bind,src="+scope.hostRoot+",dst=/project",
