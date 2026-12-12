@@ -1,4 +1,18 @@
-ChatAgent Business — CURRENT SCOPED FILE-READ HANDOFF
+ChatAgent Business — CURRENT SCOPED PRODUCT-STATE HANDOFF
+2026-12-13 KST / E3 independent non-sensitive product settings and synthetic task state.
+Branch: work/business-user-state-20261213, based on566d8f9; previous read branch and PR#10 remain unchanged.
+Module: scripts/business/v1.1/platform/user-state/README.md. Store local-state-store.mjs, schema state-contract.mjs, official directory layout state-locations.mjs.
+Fixed records only: settings.json (logLevel enum) and task-state.json (synthetic UUID/status/completedSteps). Max16KiB. No generic paths/KV/payload, credentials, project/team files or real authority state.
+Directory metadata: Win32 current-user LocalAppData/DONT_VERIFY; Foundation user ApplicationSupport/create:NO; Linux XDG_CONFIG_HOME/XDG_STATE_HOME rules. Returned actual paths are not logged or used by storage. All storage tests use owned temp fixtures.
+Save: validate existing record, exclusive same-dir temp, file sync/close, rename, POSIX directory sync. Corrupt/unknown version/oversize refuse automatic reset/overwrite. Post-rename-attempt error is SAVE_UNCERTAIN; no retry. No multiwriter/cross-record transaction/power-loss guarantee.
+Fresh-process recovery is fixed worker WRITE exit then separate READ; IN_PROGRESS remains a saved synthetic observation, automaticTaskResume:false. No real task/process is resumed.
+States UNCONFIGURED/UNSUPPORTED/CONFIGURED; ready:false/productRuntimeReady:false throughout. CONFIGURED productStateWrites:true is limited to these records; userFileWrites/credentials/remoteDevices false.
+Local Linux x64 / Node v24.24.0:14/14 PASS, failures/skips0. Run only node scripts/business/v1.1/platform/user-state/run-state-tests.mjs. Hosted workflow business-user-state-adapter.yml, no npm install. Verify exact-head3OS results.
+Existing macOS product paths/runtime, prior file-read modules and excluded001/host/Git/bypass work unchanged. No other-user/team files, actual secrets/OAuth/devices/installation/OS settings/operational activation/deploy/merge.
+Remaining: Windows owner/DACL/package trust, actual product state/identity/mapping integration, secrets/CAS-write/install/lifecycle, actual login/node transport and2-member/3-device E2E. E3 overall remains incomplete.
+
+--- PRIOR SCOPED FILE-READ HANDOFF ---
+ChatAgent Business — PRIOR SCOPED FILE-READ HANDOFF
 2026-12-13 KST / E3 independent reads + optional runtime read bridge contract.
 Branch: work/business-user-file-read-20261213, based on verified3191135; PR#10 head is preserved.
 Module: scripts/business/v1.1/platform/file-read/README.md, read-contract.mjs, read-only-files.mjs and runtime-read-bridge.mjs.

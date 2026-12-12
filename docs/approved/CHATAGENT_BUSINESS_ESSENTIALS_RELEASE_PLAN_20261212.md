@@ -370,6 +370,23 @@ SEC-01/02는 **Essentials 연결에서 제외한 상태**이며 legacy 모듈 �
 
 이 조각은 실제 설치·OAuth·자격증명·원격 기기·ACL/OS/서비스 설정·배포·병합, 제외된 내장 Git/범용 host 실행, 001 제한 작업 및 우회·취약점 재현을 포함하지 않는다. 조회 bridge 검증 완료를 파일 변경·상태·비밀 저장·멀티 디바이스 제품 완료로 확대하지 않는다.
 
+### 2026-12-13 한정 후속 구현 — E3 비민감 제품 로컬 상태 저장 계약
+
+`platform/user-state/`에 기존 제품과 독립적인 설정·합성 작업 상태 저장소를 추가한다. 대상은 고정된 `settings.json`의 비민감 logLevel과 `task-state.json`의 합성 UUID·상태·진행 수뿐이며, 경로·본문·자유형 payload·멤버/기기 권한·실제 자격증명·시크릿은 schema에 없다. 기존 macOS identity/mapping/audit/process state와 제품 runtime은 그대로 유지한다.
+
+| 요구사항 | 이 조각에서 닫는 범위 | 계속 남는 범위 |
+| --- | --- | --- |
+| 공식 사용자 디렉터리 계약 | Windows 현재 사용자 LocalAppData Known Folder, macOS user Application Support, Linux XDG config/state 분리·기본값·절대경로 override | 실제 설치 및 기존 제품 경로 통합·이행 |
+| 비민감 제품 설정·합성 작업 저장 | 고정 schema 두 개, 각 16 KiB 상한, 읽기·저장·정상 갱신, 손상·미지원 버전 보존 | 실제 node/mapping/process 권한 상태 및 secret store |
+| 재실행 후 복구 | 고정 worker WRITE 종료 후 별도 READ 프로세스에서 같은 합성 값 복구 | 전원 장애·비정상 종료 내구성, 다중 writer, 두 레코드 transaction, 실제 작업 재개 |
+| 제품 준비 상태 | 모든 상태 `ready:false`, `productRuntimeReady:false`; `automaticTaskResume:false` | Windows/Linux 제품 활성화 및 E3 전체 출시 게이트 |
+
+실제 OS 조회는 CI runner의 디렉터리 metadata만 반환하며 해당 위치에 파일 접근·저장을 하지 않는다. 실제 저장·복구는 자체 생성 임시 fixture로 분리한다. 기존 base 디렉터리의 권한을 바꾸거나 없는 플랫폼 base를 생성하지 않는다. 제품 소유 하위 경로만 명시 save로 생성하며, Windows DACL 신뢰를 POSIX mode로 대체하지 않는다.
+
+로컬 Linux x64 / Node v24.24.0에서 한정 계약 **14/14 PASS, 실패·skip 0**을 확인했다. 새 `business-user-state-adapter.yml`과 `work/business-user-state-20261213` 브랜치에서 이 저장 suite만 세 OS로 실행한다. 정확한 commit의 hosted 결과를 확인하며 실제 사용자 PC 설치 검증으로 계산하지 않는다. 실행 방법과 미지원 범위는 [제품 로컬 상태 계약](../../scripts/business/v1.1/platform/user-state/README.md)에 고정한다.
+
+이 조각은 실제 OAuth·기기 연결과 독립적이다. 다른 사용자/팀 파일·실제 자격증명·원격 기능·설치·OS/서비스 설정 변경·운영 활성화·배포·PR 병합, 앞서 제외한 기능과 001 제한 작업·우회·취약점 재현은 포함하지 않는다. E3 전체와 G1/G3/G4/G5/G6를 완료로 올리지 않는다.
+
 ## 10. 근거와 다음 작업
 
 ### 저장소 근거

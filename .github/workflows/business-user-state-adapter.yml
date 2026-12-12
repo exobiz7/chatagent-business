@@ -1,0 +1,36 @@
+name: ChatAgent Business user-scope settings and state
+
+on:
+  push:
+    branches: ['work/business-user-state-*']
+  pull_request:
+    paths:
+      - '.github/workflows/business-user-state-adapter.yml'
+      - 'scripts/business/v1.1/platform/user-state/**'
+      - 'scripts/business/v1.1/platform/runtime-platform.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  user-state:
+    name: Synthetic settings and state (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Discover directory metadata and verify owned state fixtures
+        # Builtin-only. Official lookup does not access any returned directory.
+        # Only user-state.test.mjs stores data, exclusively in owned temp fixtures.
+        # No product bootstrap, actual credentials, OAuth, devices, installation,
+        # OS settings changes, legacy restricted suites, deployment or merge.
+        run: node scripts/business/v1.1/platform/user-state/run-state-tests.mjs

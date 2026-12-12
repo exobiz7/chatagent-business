@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.20)
+project(chatagent_state_directories LANGUAGES CXX)
+
+if(NOT WIN32)
+  message(FATAL_ERROR "This CMake target is the Windows path-discovery probe only")
+endif()
+
+add_executable(state-directories state-directories-windows.cpp)
+target_compile_features(state-directories PRIVATE cxx_std_17)
+target_compile_definitions(state-directories PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_link_libraries(state-directories PRIVATE shell32 ole32 uuid)
+if(MSVC)
+  target_compile_options(state-directories PRIVATE /W4 /WX /utf-8)
+  set_property(TARGET state-directories PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
