@@ -1,4 +1,16 @@
-ChatAgent Business — CURRENT IMPLEMENTATION HANDOFF
+ChatAgent Business — CURRENT SCOPED FILE-READ HANDOFF
+2026-12-13 KST / E3 independent read-only adapter slice.
+Branch: work/business-user-file-read-20261213, based on verified3191135; PR#10 head is preserved.
+Module: scripts/business/v1.1/platform/file-read/README.md and read-only-files.mjs.
+Scope: list/info/read/hash only, approved synthetic local project, native POSIX/Win32 user file APIs, 14 common contract tests, three-OS dedicated CI.
+Production macOS file/runtime/mapping/authorization code is unchanged. Windows/Linux product runtime is still unavailable and productRuntimeReady stays false.
+No OAuth/credentials/remote PC/OS setting/deploy/merge, built-in Git/generic host execution, bypass/race/exploit reproduction or legacy restricted test suite in this slice.
+Run only: node scripts/business/v1.1/platform/file-read/run-native-tests.mjs. Hosted workflow: business-file-read-adapter.yml. Missing helper must fail, never skip.
+CI evidence must refer to the actual head; hosted synthetic files are not physical-device or ordinary-user installation acceptance.
+Remaining: product wiring, Windows helper installation DACL/package trust, Windows/Linux state/CAS-write/secret adapters, install/lifecycle, actual login/node transport and two-member/three-device E2E.
+
+--- PRIOR CORE IMPLEMENTATION HANDOFF ---
+ChatAgent Business — PRIOR IMPLEMENTATION HANDOFF
 2026-12-13 KST / Essentials R4: E0 security/core implemented; three-OS product release remains incomplete.
 
 READ FIRST:

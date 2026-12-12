@@ -1,0 +1,33 @@
+name: ChatAgent Business user-scope file reads
+
+on:
+  push:
+    branches: ['work/business-user-file-read-*']
+  pull_request:
+    paths:
+      - '.github/workflows/business-file-read-adapter.yml'
+      - 'scripts/business/v1.1/platform/file-read/**'
+
+permissions:
+  contents: read
+
+jobs:
+  file-read:
+    name: Synthetic native reads (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build read-only helper and verify synthetic project contract
+        # Only owned temporary fixtures. No OAuth, credentials, remote nodes,
+        # OS settings, legacy effect/race suites, deployment or merge.
+        run: node scripts/business/v1.1/platform/file-read/run-native-tests.mjs

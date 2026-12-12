@@ -341,6 +341,20 @@ SEC-01/02는 **Essentials 연결에서 제외한 상태**이며 legacy 모듈 �
 
 현재 로컬 효과 adapter는 기존 macOS 경계만 연결한다. Windows/Linux에서는 공통 MCP/auth/continuity 코어를 시험할 수 있으나, 로컬 효과 설정은 `BUSINESS_NATIVE_ADAPTER_UNAVAILABLE`로 거절한다. 공통 CI 통과를 세 OS 제품 완성으로 계산하지 않는다. 실행은 [Essentials runtime 운영 메모](../ops/CHATAGENT_BUSINESS_ESSENTIALS_RUNTIME.md)를 따른다.
 
+### 2026-12-13 한정 후속 구현 — E3의 독립 파일 조회 부분
+
+사용자가 실제 Biz 로그인·기기 연결과 독립적인 Windows/Linux 사용자 범위 파일 조회 한 조각을 지정했다. `platform/file-read/`에 목록·정보·읽기·해시 전용 어댑터와 POSIX/Win32 native reader를 구현하고, 자체 합성 프로젝트의 공통 계약 14개를 세 OS 전용 CI로 검증한다. 실행 방법·상한·지원하지 않는 범위는 [독립 조회 어댑터 설명](../../scripts/business/v1.1/platform/file-read/README.md)에 고정한다. 정확한 커밋의 실행 증거는 `business-file-read-adapter.yml` CI를 기준으로 한다.
+
+| 요구사항 | 이 조각의 처리 | 남은 조건 |
+| --- | --- | --- |
+| E3 사용자 범위 파일 조회 | 쓰기 helper 없이 4개 조회 계약, OS 파일 handle/descriptor 구현, 합성 파일 CI | 검증된 조합 외 OS/FS/아키텍처와 실제 사용자 기기 미검증 |
+| 기존 macOS 호환·권한 경계 | 기존 제품 파일 서비스·local-runtime·mapping·인가 코드 미변경, 공통 반환 형태 유지 | 새 독립 모듈은 제품 runtime에 아직 미연결 |
+| E3 파일 변경·상태·자격·설치 | 이번 조각에 포함하지 않음 | Windows/Linux CAS write·state·DPAPI/Secret Service·패키지 신뢰·설치 필요 |
+| G1/G4/G5/G6 | 완료 상태로 올리지 않음 | 실제 OAuth, 인증된 기기 전달, 격리 실행, 2명/3대 실기기 및 설치·운영 검증 필요 |
+| G3 파일 무결성 | 조회 계약의 부분 증거만 추가 | CAS 변경·UNCERTAIN·전체 경로 경계에 대한 출시 증거로 대체하지 않음 |
+
+이번 검증은 정상 합성 파일과 일반 입력 오류만 다룬다. 실제 OAuth·자격증명·원격 기기·OS 설정·운영 배포·PR 병합, 내장 Git/범용 호스트 실행, 우회·취약점 재현은 수행 대상이 아니다. 기존 제한된 시험을 다시 실행하지 않도록 별도 `work/business-user-file-read-20261213` 브랜치와 해당 읽기 전용 CI만 사용한다. 기존 PR #10과 운영 소스의 실행 상태는 변경하지 않는다. 전체 제품의 Windows/Linux readiness는 계속 unavailable이다.
+
 ## 10. 근거와 다음 작업
 
 ### 저장소 근거
