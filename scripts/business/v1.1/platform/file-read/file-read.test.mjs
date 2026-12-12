@@ -21,7 +21,7 @@ const platform={darwin:'macos',win32:'windows',linux:'linux'}[process.platform];
 assert.ok(platform,'This native contract suite requires macOS, Windows or Linux');
 
 const projectId='synthetic-project';
-const root=realpathSync(mkdtempSync(join(tmpdir(),'chatagent-file-read-contract-')));
+const root=realpathSync.native(mkdtempSync(join(tmpdir(),'chatagent-file-read-contract-')));
 after(()=>rmSync(root,{recursive:true,force:true}));
 if(process.platform!=='win32')chmodSync(root,0o700);
 mkdirSync(join(root,'nested'),{mode:0o700});
@@ -68,12 +68,13 @@ const safeResult=value=>{
   }
   return value;
 };
-const rejected=async(operation,{inputError=false,projectError=false}={})=>{
+const rejected=async(operation,{inputError=false,projectError=false,code}={})=>{
   await assert.rejects(operation,error=>{
     assert.ok(error instanceof Error);
     assert.match(error.message,/^BUSINESS_[A-Z0-9_]+$/,'Errors must have a stable sanitized code');
     if(inputError)assert.match(error.message,/INVALID|DENIED|UNSUPPORTED/);
     if(projectError)assert.match(error.message,/PROJECT|PROFILE/);
+    if(code)assert.equal(error.message,code);
     assert.equal(String(error).includes(root),false);
     assert.equal(String(error).includes(binary),false);
     return true;
@@ -165,10 +166,10 @@ test('SHA-256 reports exact bytes and known digests without returning content',a
 
 test('ordinary missing paths and wrong entry kinds return bounded errors',async()=>{
   for(const method of ['getPathInfo','readFile','getFileHash'])
-    await rejected(()=>files[method](input('missing.txt')));
-  await rejected(()=>files.listDirectory(input('alpha.txt')));
-  await rejected(()=>files.readFile(input('nested')));
-  await rejected(()=>files.getFileHash(input('nested')));
+    await rejected(()=>files[method](input('missing.txt')),{code:'BUSINESS_PATH_NOT_FOUND'});
+  await rejected(()=>files.listDirectory(input('alpha.txt')),{code:'BUSINESS_NOT_DIRECTORY'});
+  await rejected(()=>files.readFile(input('nested')),{code:'BUSINESS_NOT_REGULAR_FILE'});
+  await rejected(()=>files.getFileHash(input('nested')),{code:'BUSINESS_NOT_REGULAR_FILE'});
 });
 
 test('invalid paging and read bounds are rejected as input errors',async()=>{
