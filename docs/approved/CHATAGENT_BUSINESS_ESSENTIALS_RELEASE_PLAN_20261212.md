@@ -355,6 +355,21 @@ SEC-01/02는 **Essentials 연결에서 제외한 상태**이며 legacy 모듈 �
 
 이번 검증은 정상 합성 파일과 일반 입력 오류만 다룬다. 실제 OAuth·자격증명·원격 기기·OS 설정·운영 배포·PR 병합, 내장 Git/범용 호스트 실행, 우회·취약점 재현은 수행 대상이 아니다. 기존 제한된 시험을 다시 실행하지 않도록 별도 `work/business-user-file-read-20261213` 브랜치와 해당 읽기 전용 CI만 사용한다. 기존 PR #10과 운영 소스의 실행 상태는 변경하지 않는다. 전체 제품의 Windows/Linux readiness는 계속 unavailable이다.
 
+### 2026-12-13 한정 후속 구현 — E3 읽기 인터페이스 공통 계약
+
+독립 조회 어댑터와 기존 제품의 네 `runtime.files` 메서드가 접속할 공통 계약을 `read-contract.mjs`로 분리한다. 별도 `runtime-read-bridge.mjs`는 세션 actor·고정 local node·fresh 프로젝트 권한·현재 local mapping을 확인한 뒤 호출별 registry를 만들어 독립 어댑터로 전달한다. 실제 `createEssentialsDispatcher()`와 native helper 사이의 연결은 자체 합성 runtime fixture에서만 검증한다. 기존 제품의 `application.mjs`, `local-runtime.mjs`, macOS 서비스 연결과 권한 코드에는 연결하거나 변경하지 않는다.
+
+| 요구사항 | 이 조각에서 닫는 범위 | 계속 남는 범위 |
+| --- | --- | --- |
+| E3 읽기 공통 계약 | 목록·정보·읽기·해시의 method/tool 매핑, strict 입력·기본값·상한 공유; 기존 dispatcher의 실제 schema/envelope와 합성 연결 검증 | 실제 Windows/Linux 제품 활성화 및 설치 신뢰 |
+| 안전한 미구성·미지원 | `UNCONFIGURED`와 `UNSUPPORTED`의 별도 오류, authority/helper 실행 전 종료; 불완전 설정은 구성 오류로 거절 | 지원하지 않는 OS/FS/architecture 조합과 실기기 검증 |
+| 기존 권한 경계 | 고정 actor/node, 매 호출 fresh 프로젝트·노드·mapping 확인, 호출별 root 결속; cached lease·다른 backend fallback 없음 | 실제 Biz OAuth·멤버십·기기 연결의 E2E 증거 |
+| 제품 readiness | 모든 bridge 상태에서 `ready:false`, `productRuntimeReady:false`; `CONFIGURED`는 설정 수락만 의미 | E1/E2/E3/E4 및 G1/G3/G4/G5/G6의 제품 출시 게이트 |
+
+전용 세 OS CI는 동일 native helper build로 기존 14개 독립 조회 시험과 새 bridge 계약 13개, 합계 27개만 실행한다. 로컬 Linux x64 / Node v24.24.0에서 **27/27 PASS, 실패·skip 0**을 확인했다. 실제 제품 dispatcher가 사용하는 기존 Zod를 위해 CI에서 lockfile 설치를 수행하며 설치 스크립트는 실행하지 않는다. 상태·인가 callback은 합성 데이터이고 실제 인증/원격 접속의 증거가 아니다. 정확한 작업 커밋의 workflow 결과를 근거로 세 OS를 별도 판정하며 미실행 조합은 PASS로 계산하지 않는다.
+
+이 조각은 실제 설치·OAuth·자격증명·원격 기기·ACL/OS/서비스 설정·배포·병합, 제외된 내장 Git/범용 host 실행, 001 제한 작업 및 우회·취약점 재현을 포함하지 않는다. 조회 bridge 검증 완료를 파일 변경·상태·비밀 저장·멀티 디바이스 제품 완료로 확대하지 않는다.
+
 ## 10. 근거와 다음 작업
 
 ### 저장소 근거

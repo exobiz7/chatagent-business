@@ -1,11 +1,14 @@
 ChatAgent Business — CURRENT SCOPED FILE-READ HANDOFF
-2026-12-13 KST / E3 independent read-only adapter slice.
+2026-12-13 KST / E3 independent reads + optional runtime read bridge contract.
 Branch: work/business-user-file-read-20261213, based on verified3191135; PR#10 head is preserved.
-Module: scripts/business/v1.1/platform/file-read/README.md and read-only-files.mjs.
-Scope: list/info/read/hash only, approved synthetic local project, native POSIX/Win32 user file APIs, 14 common contract tests, three-OS dedicated CI.
+Module: scripts/business/v1.1/platform/file-read/README.md, read-contract.mjs, read-only-files.mjs and runtime-read-bridge.mjs.
+Scope: list/info/read/hash only, approved synthetic local project, native POSIX/Win32 user file APIs; existing14 adapter tests plus13 runtime-read-bridge.test.mjs cases through the real Essentials dispatcher, three-OS dedicated CI.
+Local validation: Linux x64 / Node v24.24.0, 27/27 PASS, failures/skips0. Read exact-head CI results before asserting hosted OS coverage. Prior adapter-only baseline: 5f2ca04394afc2f1f397fced6a9f5bb43c8b66cb, all3OS14/14 in run48995991601.
+Bridge: forSession(controlSession,{authenticatedMemberKey}).files provides exactly4 reads. Fixed local actor/node, fresh CONTROL_PLANE project authorization, owned APPROVED PERSONAL_NODE and current local mapping; call-local registry, no cached lease/fallback/remote selection.
+States: absent helper UNCONFIGURED; trusted unsupported policy/platform UNSUPPORTED; valid shape CONFIGURED (not ready). Partial configuration is an error. Unavailable states do not call authority/helper. Every state ready:false and productRuntimeReady:false.
 Production macOS file/runtime/mapping/authorization code is unchanged. Windows/Linux product runtime is still unavailable and productRuntimeReady stays false.
 No OAuth/credentials/remote PC/OS setting/deploy/merge, built-in Git/generic host execution, bypass/race/exploit reproduction or legacy restricted test suite in this slice.
-Run only: node scripts/business/v1.1/platform/file-read/run-native-tests.mjs. Hosted workflow: business-file-read-adapter.yml. Missing helper must fail, never skip.
+CI setup: npm ci --ignore-scripts --no-audit --no-fund for existing locked dispatcher/Zod dependency; no product install or package script. Run only: node scripts/business/v1.1/platform/file-read/run-native-tests.mjs. Hosted workflow: business-file-read-adapter.yml. Missing helper must fail, never skip.
 CI evidence must refer to the actual head; hosted synthetic files are not physical-device or ordinary-user installation acceptance.
 Remaining: product wiring, Windows helper installation DACL/package trust, Windows/Linux state/CAS-write/secret adapters, install/lifecycle, actual login/node transport and two-member/three-device E2E.
 

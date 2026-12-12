@@ -6,6 +6,11 @@ write, Git, process-execution or installation API. It is **not connected to the
 Essentials product runtime**; that runtime's existing macOS gate and authorization
 checks are unchanged. `productRuntimeReady` remains `false`.
 
+An optional **read-only session bridge** now implements the four existing
+`runtime.files` methods. Only a synthetic runtime fixture connects that bridge
+to the real Essentials dispatcher. Neither `application.mjs` nor
+`local-runtime.mjs` imports or activates it.
+
 ## Common contract
 
 Create the adapter with a trusted local `registry`, a prebuilt helper's absolute
@@ -15,6 +20,11 @@ approved canonical project root. A request cannot provide a root, actor, helper,
 OS, endpoint or credential. Every operation resolves the current project and
 requires a known profile, `enabled:true` and `rootAvailable:true` before file I/O.
 READ_ONLY, SAFE and STANDARD all permit these four reads.
+
+`read-contract.mjs` is the shared source for method/tool mappings, limits and
+strict argument parsing/defaults. Both the standalone adapter and the bridge use
+it. The existing product catalog/dispatcher stays unchanged; the synthetic
+dispatcher tests verify that its read interface still agrees with this contract.
 
 | Method | Inputs after `projectId` | Result |
 | --- | --- | --- |
@@ -53,6 +63,47 @@ the existing replacement-character behavior at partial/invalid character bytes.
 These bounds apply to the new independent adapter. Legacy macOS file methods and
 their behavior are unchanged.
 
+## Optional runtime read bridge and safe states
+
+`createReadOnlyRuntimeBridge({support, nodeIdentity, workspaceRegistry,
+helperConfig})` accepts trusted local configuration only. `helperConfig` is the
+fixed binary path and SHA-256 pin; node identity and the local registry are not
+MCP arguments. `forSession(controlSession, {authenticatedMemberKey})` returns only
+`files.listDirectory`, `getPathInfo`, `readFile` and `getFileHash`. It has no
+product startup/close, mapping mutation, process, credential or transport API.
+
+| State | Meaning | Read calls |
+| --- | --- | --- |
+| `UNCONFIGURED` | Optional helper configuration is completely absent | `BUSINESS_FILE_READ_UNCONFIGURED`; no authority or file I/O |
+| `UNSUPPORTED` | The trusted support policy disables this bridge, the runtime OS/architecture is unsupported, or the configured node platform differs from the local platform | `BUSINESS_FILE_READ_UNSUPPORTED`; no authority or file I/O |
+| `CONFIGURED` | Configuration shape and local platform identity were accepted | Validate fresh session/project/node/mapping authority, then run the independent adapter |
+| Invalid configuration | Partial/malformed helper or node/registry configuration | `BUSINESS_FILE_READ_BRIDGE_CONFIG_INVALID` at construction; not silently treated as unconfigured |
+
+Every state has **`ready:false` and `productRuntimeReady:false`**. A configured
+bridge's `files.read:true` describes its contract availability, not successful
+helper verification, installation acceptance or a running product capability.
+Configuration alone does not read or launch the helper. A per-request native
+unsupported-filesystem/helper error is reported without fallback and without
+changing all projects into a permanent unsupported state.
+
+For each configured call the bridge checks the bound actor and the optional
+node selector (omission means the fixed local node), parses only the file
+arguments, obtains fresh project authorization, checks the exact owned approved
+`PERSONAL_NODE`, and reads the current local mapping. It requires the existing
+`CONTROL_PLANE` authorization contract and never accepts a cached lease. The
+verified local root/profile/organization form an immutable call-local registry;
+no request can supply or replace them. Only the verified internal actor/node
+envelope is removed before the independent adapter is called.
+
+Existing POSIX mappings that omit `platform` remain valid on macOS/Linux and
+are normalized to the local platform. Windows mappings must explicitly identify
+`windows`; an explicit foreign platform is refused on every OS.
+
+The test fixture supplies these authority callbacks and their `CONTROL_PLANE`
+labels **as synthetic contract data**. They do not constitute actual control
+plane connectivity, membership verification, login or device pairing. There is
+no remote route selection or alternative read backend.
+
 ## Documented OS interfaces
 
 | OS | Implementation and limit |
@@ -77,6 +128,7 @@ does not enable Windows/Linux product capabilities or overall readiness.
 ## Development and CI verification
 
 ```sh
+npm ci --ignore-scripts --no-audit --no-fund
 node scripts/business/v1.1/platform/file-read/run-native-tests.mjs
 ```
 
@@ -84,13 +136,28 @@ This explicit developer command builds only the fixed read helper in its own
 temporary directory, runs `file-read.test.mjs`, then removes its temporary files.
 It uses `/usr/bin/cc` on Linux, `/usr/bin/clang` on macOS, and already installed
 CMake/MSVC on Windows. It does not install a compiler or compile at product startup.
-No package install or external service is needed by this suite.
+The same helper build also runs `runtime-read-bridge.test.mjs`; no other test
+suite is invoked. The locked dependency install supplies the existing Zod
+dependency for the actual product dispatcher schema. It does not run package
+installation scripts, install the product or change dependencies. Runtime tests
+use no external service, OAuth, credentials or network device.
 
 The 14 tests use a self-created project with ASCII, UTF-8, CRLF, empty and binary
 files. They cover the four result shapes, pagination, partial reads/EOF, read
 bounds, hashes, ordinary invalid inputs, project-profile/availability checks,
 configuration override rejection and unchanged fixture content. A missing native
 helper fails the suite; it is never counted as a skip or success.
+
+The additional 13-test bridge suite sends all four reads through the actual dispatcher
+and native helper using owned synthetic project files. It separately tests
+unconfigured/unsupported states, ordinary invalid configuration/envelope input,
+fresh authority and mapping contracts, isolated session bindings, and unchanged
+readiness. Unavailable-state checks use no helper execution and are reported as
+state-contract tests, not as successful file reads.
+
+The combined local Linux x64 / Node v24.24.0 run passed **27/27**, with zero
+failures or skips. This is the development-host result; each published commit's
+three hosted OS results must be read from its exact-head workflow run.
 
 `.github/workflows/business-file-read-adapter.yml` builds and runs these same tests
 on the three hosted OSes. It reports actual OS/architecture and does not invoke

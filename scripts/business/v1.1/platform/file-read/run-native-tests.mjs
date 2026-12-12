@@ -32,7 +32,9 @@ try{
   if(process.platform!=='win32'){chmodSync(dirname(binary),0o700);chmodSync(binary,0o700);}
   const expected=createHash('sha256').update(readFileSync(binary)).digest('hex');
   console.log(JSON.stringify({suite:'business-user-file-read',platform:process.platform,arch:process.arch,node:process.version,
-    fixture:'self-created temporary project',nativeHelper:true,productRuntimeReady:false,physicalDeviceValidation:false}));
-  run(process.execPath,['--test',join(here,'file-read.test.mjs')],{env:{...process.env,
+    fixture:'self-created temporary project with synthetic runtime and authority',
+    integration:'existing dispatcher to synthetic runtime to native read adapter',nativeHelper:true,
+    ready:false,productRuntimeReady:false,physicalDeviceValidation:false}));
+  run(process.execPath,['--test',join(here,'file-read.test.mjs'),join(here,'runtime-read-bridge.test.mjs')],{env:{...process.env,
     BUSINESS_FILE_READ_TEST_BINARY:binary,BUSINESS_FILE_READ_TEST_SHA256:expected}});
 }finally{rmSync(temp,{recursive:true,force:true});}

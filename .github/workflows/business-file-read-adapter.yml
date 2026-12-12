@@ -7,13 +7,22 @@ on:
     paths:
       - '.github/workflows/business-file-read-adapter.yml'
       - 'scripts/business/v1.1/platform/file-read/**'
+      - 'scripts/business/v1.1/essentials/dispatch.mjs'
+      - 'scripts/business/v1.1/essentials/tool-catalog.mjs'
+      - 'scripts/business/v1.1/bs0-tool-catalog.mjs'
+      - 'scripts/business/v1.1/platform/runtime-platform.mjs'
+      - 'scripts/business/v1.1/runtime/business-runtime-router.mjs'
+      - 'scripts/business/v1.1/control/runtime-authorization-lease.mjs'
+      - 'scripts/business/business-core.mjs'
+      - 'package.json'
+      - 'package-lock.json'
 
 permissions:
   contents: read
 
 jobs:
   file-read:
-    name: Synthetic native reads (${{ matrix.os }})
+    name: Synthetic runtime and native reads (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -27,7 +36,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Build read-only helper and verify synthetic project contract
-        # Only owned temporary fixtures. No OAuth, credentials, remote nodes,
-        # OS settings, legacy effect/race suites, deployment or merge.
+      - name: Install locked dependencies without scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build helper and verify synthetic dispatcher and read contracts
+        # Only owned temporary fixtures with synthetic authority callbacks.
+        # No product bootstrap, live OAuth, credentials, remote nodes, OS
+        # settings, legacy effect/race suites, deployment or merge.
         run: node scripts/business/v1.1/platform/file-read/run-native-tests.mjs

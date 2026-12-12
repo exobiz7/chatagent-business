@@ -5,32 +5,13 @@ import {dirname,isAbsolute,resolve} from 'node:path';
 import {homedir} from 'node:os';
 import {authorizeProjectTool} from '../../../business-core.mjs';
 import {assertNodeLocalPathShape,getRuntimePlatform} from '../runtime-platform.mjs';
+import {FILE_READ_CONTRACT,FILE_READ_METHODS,FILE_READ_LIMITS,parseFileReadInput} from './read-contract.mjs';
+export {FILE_READ_LIMITS} from './read-contract.mjs';
 
 const fail=code=>{throw Error(code);};
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
-const PROJECT=/^[a-z0-9][a-z0-9._-]{0,63}$/;
 const SHA=/^[a-f0-9]{64}$/;
 const PROFILES=new Set(['READ_ONLY','SAFE','STANDARD']);
-const DEVICE=/^(?:CON|PRN|AUX|NUL|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3]|CONIN\$|CONOUT\$|CLOCK\$)(?:\.|$)/i;
-const OPS=Object.freeze({listDirectory:'list_directory',getPathInfo:'stat_path',readFile:'read_file',getFileHash:'hash_file'});
-export const FILE_READ_LIMITS=Object.freeze({readBytes:65536,listPage:250,directoryEntries:4096,
-  hashBytes:64*1024*1024,headerBytes:1024*1024,helperBytes:16*1024*1024,timeoutMs:10000});
-
-function relative(value,{root=false}={}){
-  if(typeof value!=='string'||value.length>4096||/[\x00-\x1f\x7f\\]/.test(value))fail('BUSINESS_RELATIVE_PATH_INVALID');
-  if(value===''&&root)return value;
-  const parts=value.split('/');
-  if(parts.some(x=>x.toLowerCase()==='.git'))fail('BUSINESS_GIT_PATH_DENIED');
-  if(!value||parts.some(x=>!x||x==='.'||x==='..'||/[<>:"|?*]/.test(x)||/[. ]$/.test(x)||DEVICE.test(x)))
-    fail('BUSINESS_RELATIVE_PATH_INVALID');
-  return value;
-}
-function input(value,keys,{root=false}={}){
-  if(!record(value)||Object.keys(value).some(k=>!keys.includes(k)))fail('BUSINESS_FILE_READ_INPUT_INVALID');
-  if(typeof value.projectId!=='string'||!PROJECT.test(value.projectId))fail('BUSINESS_PROJECT_ID_INVALID');
-  return {...value,relativePath:relative(value.relativePath===undefined&&root?'':value.relativePath,{root})};
-}
-function bounded(value,min,max,code){if(!Number.isSafeInteger(value)||value<min||value>max)fail(code);return value;}
 function identity(st){return [st.dev,st.ino,st.size,st.mtimeMs,st.ctimeMs].map(String).join(':');}
 
 // The helper is an explicit, trusted installation input, never a tool argument.
@@ -151,41 +132,38 @@ export function createReadOnlyFileAdapter(config={}){
     const organization=registry.organization();
     if(!record(organization)||typeof organization.organizationId!=='string'||!organization.organizationId)
       fail('BUSINESS_PROJECT_AUTHORIZATION_DENIED');
-    return authorizeProjectTool({resolve:()=>project,organization:()=>organization},{projectId,tool:OPS[method]});
+    return authorizeProjectTool({resolve:()=>project,organization:()=>organization},{projectId,tool:FILE_READ_CONTRACT[method].authorizationTool});
   }
-  const run=(args,method,operation,offset=0,limit=0)=>{
+  const run=(args,method,offset=0,limit=0)=>{
     const {hostRoot}=scope(args.projectId,method);
+    const operation=FILE_READ_CONTRACT[method].nativeOperation;
     return invoke({binary,expectedBinarySha256,platform,root:hostRoot,operation,
       relativePath:args.relativePath,offset,limit});
   };
   return Object.freeze({
     getCapabilities:()=>Object.freeze({adapter:'USER_SCOPE_FILE_READ',platform,
-      operations:Object.freeze(Object.keys(OPS)),productRuntimeReady:false,mutations:false,credentials:false,remoteDevices:false}),
+      operations:FILE_READ_METHODS,productRuntimeReady:false,mutations:false,credentials:false,remoteDevices:false}),
     async listDirectory(value={}){
-      const args=input(value,['projectId','relativePath','offset','limit'],{root:true});
-      const offset=bounded(args.offset===undefined?0:args.offset,0,Number.MAX_SAFE_INTEGER,'BUSINESS_PAGINATION_INVALID');
-      const limit=bounded(args.limit===undefined?100:args.limit,1,FILE_READ_LIMITS.listPage,'BUSINESS_PAGINATION_INVALID');
-      const {meta}=await run(args,'listDirectory','list');
+      const args=parseFileReadInput('listDirectory',value),{offset,limit}=args;
+      const {meta}=await run(args,'listDirectory');
       const entries=meta.entries.map(({name,type})=>({name,type})).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
       return {projectId:args.projectId,relativePath:args.relativePath,total:entries.length,offset,entries:entries.slice(offset,offset+limit)};
     },
     async getPathInfo(value={}){
-      const args=input(value,['projectId','relativePath']);
-      const {meta}=await run(args,'getPathInfo','stat');
+      const args=parseFileReadInput('getPathInfo',value);
+      const {meta}=await run(args,'getPathInfo');
       return {projectId:args.projectId,relativePath:args.relativePath,kind:meta.kind,bytes:meta.size,
         modifiedAt:new Date(meta.modifiedAtMs).toISOString(),mode:meta.mode};
     },
     async readFile(value={}){
-      const args=input(value,['projectId','relativePath','offset','maxBytes']);
-      const offset=bounded(args.offset===undefined?0:args.offset,0,Number.MAX_SAFE_INTEGER,'BUSINESS_READ_BOUNDS_INVALID');
-      const maxBytes=bounded(args.maxBytes===undefined?FILE_READ_LIMITS.readBytes:args.maxBytes,1,FILE_READ_LIMITS.readBytes,'BUSINESS_READ_BOUNDS_INVALID');
-      const {meta,content}=await run(args,'readFile','read',offset,maxBytes);
+      const args=parseFileReadInput('readFile',value),{offset,maxBytes}=args;
+      const {meta,content}=await run(args,'readFile',offset,maxBytes);
       return {projectId:args.projectId,relativePath:args.relativePath,offset,bytes:meta.bytes,size:meta.size,
         content,hasMore:offset+meta.bytes<meta.size};
     },
     async getFileHash(value={}){
-      const args=input(value,['projectId','relativePath']);
-      const {meta,sha256}=await run(args,'getFileHash','hash');
+      const args=parseFileReadInput('getFileHash',value);
+      const {meta,sha256}=await run(args,'getFileHash');
       return {projectId:args.projectId,relativePath:args.relativePath,bytes:meta.bytes,sha256};
     }
   });
