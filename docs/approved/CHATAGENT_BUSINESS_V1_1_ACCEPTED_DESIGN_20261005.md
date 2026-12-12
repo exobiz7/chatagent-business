@@ -1,7 +1,8 @@
 # ChatAgent Business v1.1 — Accepted Design
 
 > **2026-12-12 next-release scope superseded:** [ChatAgent Business Essentials release plan](CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md) is the current development plan, following the user's request to remove unsafe development and finish the essential product quickly.
-> The R5 design below is retained as history and reuse context. Its HOST_USER default/escape hatch, shared host power, broad Git/filesystem effects, multi-node release scope, offline new-work authorization and Safety Compatibility Fallback are not instructions for the Essentials release.
+> **R2 correction:** multiple members installing and using the product on multiple computers is a core release requirement. The original N-node, PERSONAL_NODE ownership, per-node mapping and Gateway/outbound relay contracts below remain applicable. The earlier Essentials single-node restriction is withdrawn.
+> The R5 design below is retained as history and reuse context. Its HOST_USER default/escape hatch, shared host power, broad built-in Git/filesystem effects, offline new-work authorization and Safety Compatibility Fallback are not instructions for the Essentials release. Git-based code collaboration itself remains required through supported clients/integrations.
 > Existing member/project authorization, TEAM/PRIVATE isolation, CAS, ownership, audit and recovery protections remain required. This supersession changes the plan; code containment and fixes remain explicit implementation gates in the new plan.
 
 > Product: **ChatAgent Business — SMB Edition**

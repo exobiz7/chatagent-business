@@ -1,7 +1,7 @@
 # ChatAgent Business — SMB Edition
 
 > Recorded production baseline: **PRODUCTION_ACTIVE_V1.0.0**.
-> Next release plan: **v1.1 Essentials — plan revised; implementation/release gates pending**.
+> Next release plan: **v1.1 Essentials R2 — multi-member / multi-device requirements restored; implementation/release gates pending**.
 > The historical v1.0 workspace publication record is preserved below; current live runtime health was not revalidated by the 2026-12-12 source review.
 
 Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
@@ -16,11 +16,15 @@ Canonical repo: `/Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business`
 
 ## Next release: Essentials
 
-Complete one workflow: authenticated project access → safe file edit → isolated test → output → shared checkpoint → resume in a new conversation.
+Complete the team workflow: install a local runtime on each member's computers → authenticate/enroll/map/select a device → safe file edit and isolated test on that device → share code through Git and context through TEAM continuity → resume as another authorized member or on another approved device.
 
-Reuse the implemented Business core and expose the 21 tools specified in the current plan. The next release excludes generic HOST_USER execution, built-in Git/GitHub tools, dynamic mapping mutations, file move/delete, and offline authorization for new work. It keeps organization/member/project authorization, TEAM/PRIVATE boundaries, CAS, audit, and Docker isolation.
+The workspace MCP app/Gateway and each computer's installed runtime are separate product components. Multiple members, multiple approved nodes, one member with multiple computers, node lifecycle, device-local project mapping and authenticated outbound request routing are release requirements. The earlier single-node restriction is withdrawn.
 
-The current development branch contains service modules and test fixtures. A production v1.1 entrypoint and real Business OAuth integration still need completion. This documentation change does not itself disable existing code or fix the review findings; the plan defines those implementation gates explicitly.
+Reuse the implemented Business core. The plan's base MCP catalog is 21 tools; setup, enrollment, per-device mapping, transport and upgrades are required product capabilities beyond that count. MCP exposure of the two mapping tools is optional only if a usable local setup path is delivered. Keep Git-based team collaboration through supported existing clients/integrations while excluding the current unsafe built-in Git implementation.
+
+Generic HOST_USER execution, shared host power, file move/delete, offline authorization for new work, automatic fleet management and custom file synchronization stay outside the initial release. Organization/member/project authorization, PERSONAL_NODE ownership, TEAM/PRIVATE boundaries, CAS, audit and Docker isolation remain required.
+
+The current development branch contains reusable service modules and test fixtures. Production v1.1 entrypoints, real Business OAuth, authenticated multi-device transport and repeatable installation still need completion. Current node identity/native components assume macOS; Windows/Linux support is not established. The former 6–10-day single-node estimate is withdrawn pending supported-OS and transport/setup scoping. This documentation change does not itself implement those capabilities or fix the review findings.
 
 ## Foundation
 
