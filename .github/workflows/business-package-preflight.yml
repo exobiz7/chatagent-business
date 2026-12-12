@@ -1,0 +1,35 @@
+name: ChatAgent Business synthetic package preflight
+
+on:
+  push:
+    branches: ['work/business-package-preflight-*']
+  pull_request:
+    paths:
+      - '.github/workflows/business-package-preflight.yml'
+      - 'scripts/business/v1.1/platform/package-preflight/**'
+      - 'scripts/business/v1.1/platform/runtime-platform.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  package-preflight:
+    name: Synthetic package checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify only owned synthetic package fixtures
+        # Builtin-only: no dependency installation, native build or OS probe.
+        # No actual packages, installation, product startup, credentials, devices,
+        # OS settings, existing restricted suites, deployment or merge.
+        run: node scripts/business/v1.1/platform/package-preflight/run-preflight-tests.mjs

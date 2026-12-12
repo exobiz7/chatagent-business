@@ -1,4 +1,17 @@
-ChatAgent Business — CURRENT SCOPED PRODUCT-STATE HANDOFF
+ChatAgent Business — CURRENT SCOPED PACKAGE-PREFLIGHT HANDOFF
+2026-12-13 KST / E3-G6 independent synthetic package pre-installation evidence only.
+Branch: work/business-package-preflight-20261213, based on d1cb0f1; prior user-state/read branches and PR #10 remain unchanged.
+Module: scripts/business/v1.1/platform/package-preflight/README.md. Contract package-contract.mjs; checker preflight.mjs; fixed 14-case fixture suite and dedicated run-preflight-tests.mjs.
+Trusted caller supplies canonical owned temp package root and independent expected product/version/OS/arch/raw manifest SHA-256. The expected pin is not derived by reading the inspected directory. The fixture constructs its reference from fixed source bytes before writing.
+Actual Node host target first; bounded raw manifest pin before JSON decode; closed schema; exact target/version; complete flat inventory; each regular artifact's size/SHA-256. Limits: manifest 16 KiB; 1-16 artifacts, each at most 1 MiB, total at most 8 MiB. No recursion/archive extraction/native package execution.
+UNCONFIGURED/UNSUPPORTED/BLOCKED/PASS are distinct. Unperformed checks NOT_CHECKED; unsuccessful verified counts null. Capabilities CONFIGURED means config accepted only. PASS and ordinary missing/version mismatch results all retain installationAllowed:false, installationEntry:null, installationGuidance:[], packageExecuted:false, signingTrustEstablished:false, packageTrustVerified:false, ready:false, productRuntimeReady:false.
+Local Linux x64 / Node v24.24.0: 14/14 PASS, failures/skips 0. Run only node scripts/business/v1.1/platform/package-preflight/run-preflight-tests.mjs. Hosted workflow business-package-preflight.yml runs only this suite on three OSes without dependencies/native build. Verify exact-head hosted logs; metadata-only six OS/arch combinations are not six executed targets or physical-device/installation acceptance.
+This checks declared metadata and bytes, not binary architecture, provenance/publisher trust or installed-helper protection. Root is a trusted synthetic fixture; do not claim race/adversarial containment, Windows DACL or signature verification.
+Remaining Windows installation trust: authenticated reference delivery, package-format publisher/signature verification, ordinary-user package/helper owner-DACL/path protection, actual install/update/rollback/uninstall and product wiring. E3/G6 overall remain incomplete; other release gates stay unchanged.
+No installation, signing issuance, secrets/OAuth, user/operational files, remote devices, ACL/OS/service changes, activation, deployment, merge, built-in Git/generic host execution or restricted 001/bypass/vulnerability reproduction. Existing macOS product paths/runtime and previous file-read/user-state modules are unchanged.
+
+--- PRIOR SCOPED PRODUCT-STATE HANDOFF ---
+ChatAgent Business — PRIOR SCOPED PRODUCT-STATE HANDOFF
 2026-12-13 KST / E3 independent non-sensitive product settings and synthetic task state.
 Branch: work/business-user-state-20261213, based on566d8f9; previous read branch and PR#10 remain unchanged.
 Module: scripts/business/v1.1/platform/user-state/README.md. Store local-state-store.mjs, schema state-contract.mjs, official directory layout state-locations.mjs.

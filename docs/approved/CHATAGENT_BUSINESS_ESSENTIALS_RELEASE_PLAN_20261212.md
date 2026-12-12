@@ -387,6 +387,23 @@ SEC-01/02는 **Essentials 연결에서 제외한 상태**이며 legacy 모듈 �
 
 이 조각은 실제 OAuth·기기 연결과 독립적이다. 다른 사용자/팀 파일·실제 자격증명·원격 기능·설치·OS/서비스 설정 변경·운영 활성화·배포·PR 병합, 앞서 제외한 기능과 001 제한 작업·우회·취약점 재현은 포함하지 않는다. E3 전체와 G1/G3/G4/G5/G6를 완료로 올리지 않는다.
 
+### 2026-12-13 한정 후속 구현 — E3/G6 합성 패키지 설치 전 점검 계약
+
+`platform/package-preflight/`에 제품과 독립적인 읽기 전용 점검기를 추가한다. 신뢰된 호출자가 패키지 밖에서 전달한 대상 OS·아키텍처·버전·manifest 원본 SHA-256을 기준으로, 고정 `manifest.json`과 선언된 합성 산출물의 목록·크기·SHA-256을 검증한다. 기대 해시를 검사 대상 디렉터리에서 다시 계산해 기준으로 삼지 않는다. 현재 Node 프로세스의 OS/아키텍처와 다른 기대 대상은 파일 검사 전에 차단한다. 버전은 정확히 일치해야 하는 명시 label이며 기존 package.json이나 runtime 버전을 추정 사용하지 않는다.
+
+| 요구사항 | 이 조각에서 닫는 범위 | 계속 남는 범위 |
+| --- | --- | --- |
+| 세 OS 공통 패키지 metadata | strict manifest/expected schema, 대상 OS·arch·version의 exact match, 미지원 schema 버전 구분 | 실제 제품 바이너리의 형식·아키텍처·지원 OS 버전 검증 |
+| 합성 산출물 무결성 | 독립 manifest pin, bounded flat inventory, 파일별 bytes/SHA-256, 누락·추가 파일·불일치 거절 | 배포 출처·기대값 전달 신뢰·서명자 및 인증서 신뢰 |
+| 설치 전 판정 | 정상 PASS·누락·버전 불일치·미구성을 구분; 미실행 단계 `NOT_CHECKED`, 검증 수치 `null` | 실제 installer 및 설치 후 제품 통합 |
+| 설치/제품 준비 상태 | 모든 결과 `installationAllowed:false`, `installationEntry:null`, `installationGuidance:[]`, `ready:false`, `productRuntimeReady:false` | Windows owner/DACL/helper 위치 신뢰 및 E3/G6 전체 출시 게이트 |
+
+Manifest는 16 KiB, 파일은 1–16개·각 1 MiB·합계 8 MiB 이하이며 portable flat basename만 허용한다. archive 추출·검사 대상 실행·설치 안내는 없다. `PASS`도 supplied reference와 선언·bytes의 일치만 뜻하며 `signingTrustEstablished:false`, `packageTrustVerified:false`를 유지한다. canonical/regular-file/handle 검사를 Windows ACL·서명·경로 경쟁 안전성의 증거로 계산하지 않는다.
+
+로컬 Linux x64 / Node v24.24.0에서 한정 계약 **14/14 PASS, 실패·skip 0**을 확인했다. `work/business-package-preflight-20261213` 브랜치의 `business-package-preflight.yml`은 의존성 설치나 과거 suite 없이 이 테스트만 macOS·Windows·Ubuntu에서 실행한다. 실제 결과는 정확한 commit의 CI를 기준으로 한다. 6개 OS/arch 조합의 순수 metadata 검증은 해당 조합의 실행·실기기·설치 증거가 아니다. [점검 계약·미지원 범위](../../scripts/business/v1.1/platform/package-preflight/README.md)에 경계를 고정한다.
+
+Windows의 실제 설치 신뢰는 계속 남는다. 선택한 패키지 형식에 맞는 publisher/signature 검증, 신뢰된 기준 manifest 전달, 사용자 범위 package/helper의 owner/DACL·경로 보호, 설치·갱신·rollback·제거 및 실제 제품 연결이 필요하다. 이번에는 해당 API 실행·서명 발급·실제 설치·ACL 변경을 하지 않는다. 실제 macOS/Windows/Linux 제품 통합·OAuth·원격 기기·배포·병합, 사용자/운영 파일, 이전 제외 기능과 001 제한 작업·우회·취약점 재현도 포함하지 않는다. 기존 macOS 제품 경로와 이전 file-read/user-state 계약은 유지하며 E3/G6 전체를 완료로 올리지 않는다.
+
 ## 10. 근거와 다음 작업
 
 ### 저장소 근거
@@ -423,6 +440,7 @@ SEC-01/02는 **Essentials 연결에서 제외한 상태**이며 legacy 모듈 �
 - [Node path API](https://nodejs.org/api/path.html), [Node fs API](https://nodejs.org/api/fs.html): OS별 경로 해석과 Windows mode의 한계
 - [Apple Keychain Services](https://developer.apple.com/documentation/security/keychain-services)
 - [Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata), [Windows file ACL](https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights), [ReplaceFileW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew)
+- [Authenticode 개요](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/authenticode), [WinVerifyTrust](https://learn.microsoft.com/en-us/windows/win32/api/wintrust/nf-wintrust-winverifytrust): hash 일치와 publisher/signature 신뢰를 구분. 이번 조각은 실제 trust API 실행·서명 발급을 포함하지 않으며 driver 전용 요구를 제품에 적용하지 않음
 - [Secret Service](https://specifications.freedesktop.org/secret-service/latest/description.html), [XDG directories](https://specifications.freedesktop.org/basedir/latest/), [Linux openat2](https://man7.org/linux/man-pages/man2/openat2.2.html)
 - [Docker Windows 설치·prerequisite](https://docs.docker.com/desktop/setup/install/windows-install/), [Docker rootless resource limits](https://docs.docker.com/engine/security/rootless/tips/)
 
