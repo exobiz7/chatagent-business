@@ -148,6 +148,18 @@ test('body, batch, element and depth limits reject before dispatch',async t=>{
   const f=await fixture(t),a=await token();
   const batch=await f.request([rpc('tools/list')],{bearer:a});assert.equal(batch.status,400);
   const large=await f.request(' '.repeat(ESSENTIALS_HTTP_LIMITS.bodyBytes+1),{bearer:a,raw:true});assert.equal(large.status,413);
+  const chunked=await new Promise((resolve,reject)=>{
+    const request=http.request(f.base+'/mcp',{method:'POST',headers:{authorization:'Bearer '+a,
+      'content-type':'application/json','transfer-encoding':'chunked'}},response=>{
+      const chunks=[];response.on('data',chunk=>chunks.push(chunk));
+      response.once('end',()=>resolve({status:response.statusCode,body:JSON.parse(Buffer.concat(chunks))}));
+    });
+    request.once('error',reject);
+    const chunk=Buffer.alloc(65536,32);
+    for(let i=0;i<32;i++)request.write(chunk);
+    request.end(' ');
+  });
+  assert.equal(chunked.status,413);assert.equal(chunked.body.error,'BUSINESS_BODY_LIMIT');
   const elements=await f.request(rpc('tools/call',{name:'fs_read_file',arguments:{values:Array(5000).fill(0)}}),{bearer:a});
   assert.equal(elements.status,400);assert.equal(elements.body.error,'BUSINESS_INPUT_LIMIT');
   let nested={};for(let i=0;i<40;i++)nested={nested};

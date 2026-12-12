@@ -18,7 +18,10 @@ const json=(res,status,body,headers={})=>{
   res.end(JSON.stringify(body));
 };
 const rejectBody=(res,status,error,req)=>{
-  res.once('finish',()=>req.destroy());
+  // Let Node finish the Connection: close response. Destroying the request at
+  // 'finish' can reset the Windows TCP socket before the client receives 413.
+  // No rejected body is buffered or parsed; the server request deadline remains.
+  req.resume();
   json(res,status,{error},{connection:'close'});
 };
 function trustedUrl(value){
