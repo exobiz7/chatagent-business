@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "scope": "EARLY_STARTUP_GUARD_FIXED_MODULE_MOCK_ONLY",
+  "baselineCommit": "05d92c38fc5a7a250f90b587605b7f2080699309",
+  "baselineTree": "556936d45c13492350b3d520b84a1b6db3aa5cad",
+  "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+  "priorStaticEvidenceSha256": "361723359f82dfff1ae48377c158b0a4a6ee336b99fd13a00e3a27dc6298972d",
+  "sourceSha256": {
+    "scripts/business/v1.1/essentials/application.mjs": "e31008bf0ee2f0ef67dca232eeb1dd926865c4c4571d1da28666533728506b11",
+    "scripts/business/v1.1/essentials/application-startup-boundary.fixture.test.mjs": "a0f08a4610a8e00eabe033f1a3ad1f4320604fcc767e7f4df4ab10464c7629dd"
+  },
+  "patchSha256": "21322e3d2ec88f89e064da95135045ab7e29e6d11746d09197290e6b4498e81e",
+  "execution": {
+    "node": "v24.21.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "attempts": 1,
+    "flags": [
+      "--permission",
+      "--allow-fs-read=<isolated-checkout>",
+      "--allow-fs-read=<prior-verified-isolated-dependencies>",
+      "--allow-fs-read=<owned-tmp>",
+      "--experimental-test-module-mocks",
+      "--test-isolation=none",
+      "--test"
+    ],
+    "receipt": {
+      "processId": "04b61519-db4b-4950-a308-ab28b52a1633",
+      "state": "EXITED",
+      "startedAt": 1797148777374,
+      "endedAt": 1797148777470,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 545,
+      "truncated": false
+    },
+    "output": "[stdout] ✔ actual startup factory: early explicit-selection guard and absent-setting argument preservation (29.472125ms)\n[stdout] ℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.974708\n[stderr] (node:30762) ExperimentalWarning: Module mocking is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:30762) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.\n"
+  },
+  "summary": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "cases": [
+    {
+      "setting": "EXPLICIT",
+      "error": "BUSINESS_OPTIONAL_READ_PROVIDER_NOT_ACTIVATED",
+      "mockControlPlane": 0,
+      "mockVerifier": 0,
+      "mockIdentity": 0,
+      "mockMapping": 0,
+      "mockAudit": 0,
+      "mockBindings": 0,
+      "mockRuntime": 0,
+      "mockServer": 0
+    },
+    {
+      "setting": "ABSENT",
+      "mockControlPlane": 1,
+      "mockVerifier": 1,
+      "mockIdentity": 1,
+      "mockMapping": 1,
+      "mockAudit": 1,
+      "mockBindings": 1,
+      "mockRuntime": 1,
+      "mockServer": 1,
+      "legacyConstructorArgumentsPreserved": true,
+      "serverArgumentsPreserved": true,
+      "legacyRuntimeReferencePreserved": true
+    }
+  ],
+  "preparationIssue": {
+    "receipt": {
+      "processId": "ec6bf6d8-9805-4d45-9941-c05f7e514598",
+      "state": "FAILED",
+      "startedAt": 1797148662780,
+      "endedAt": 1797148663505,
+      "exitCode": 1,
+      "signal": null,
+      "bytesCaptured": 837,
+      "truncated": false
+    },
+    "reason": "Untracked node_modules link appeared in the isolated Git status; source remained correct. Read-only diagnosis and subsequent explicit scoped preflight confirmed the link target, exact two-line product delta and persistent baseline. No product invocation before the successful fixture."
+  },
+  "staticCheckReceipt": {
+    "processId": "445f7fbe-0cdb-467b-a881-f7c1e9d7c642",
+    "state": "EXITED",
+    "startedAt": 1797148711802,
+    "endedAt": 1797148711978,
+    "exitCode": 0,
+    "signal": null,
+    "bytesCaptured": 3613,
+    "truncated": false
+  },
+  "postTestPreservation": {
+    "receipt": {
+      "processId": "174756c7-bb80-4ba0-9cd3-06ebd94e91ea",
+      "state": "EXITED",
+      "startedAt": 1797148810051,
+      "endedAt": 1797148810377,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 1096,
+      "truncated": false
+    },
+    "status": "PASS_POST_TEST_PRESERVATION",
+    "baselineCommit": "05d92c38fc5a7a250f90b587605b7f2080699309",
+    "baselineTree": "556936d45c13492350b3d520b84a1b6db3aa5cad",
+    "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+    "sourceSha256": {
+      "scripts/business/v1.1/essentials/application.mjs": "e31008bf0ee2f0ef67dca232eeb1dd926865c4c4571d1da28666533728506b11",
+      "scripts/business/v1.1/essentials/application-startup-boundary.fixture.test.mjs": "a0f08a4610a8e00eabe033f1a3ad1f4320604fcc767e7f4df4ab10464c7629dd"
+    },
+    "patchSha256": "21322e3d2ec88f89e064da95135045ab7e29e6d11746d09197290e6b4498e81e",
+    "patchBytes": 7263,
+    "productDelta": "EARLY_GUARD_TWO_LINES_ONLY",
+    "downstreamGuardPreserved": true,
+    "allOtherTrackedChanges": 0,
+    "persistentHead": "05d92c38fc5a7a250f90b587605b7f2080699309",
+    "persistentCachedUpstream": "27f8169c1ede4bb793f1771584409d9699f87f33",
+    "persistentWorkingTreeClean": true,
+    "existingDependencyFilesVerified": 4359,
+    "dependencyReuse": "EXISTING_ISOLATED_PATH_LINK_NOT_FOR_COMMIT",
+    "installationPerformed": false,
+    "oldSuitesRerun": 0,
+    "networkUsed": false,
+    "productRuntimeReady": false
+  },
+  "mockScope": "Nine fixed test-process module mocks for startup construction dependencies. Real application parser and startup/assembly functions execute; auth, runtime/resource construction, server factories and listener are replaced or not called. No configuration-driven factory injection.",
+  "dependencyEvidence": {
+    "existingVerifiedFilesBefore": 4359,
+    "existingVerifiedFilesAfter": 4359,
+    "archiveManifestSha256": "356fdd0664e48e9048f7c718ae3d7335fef103cd5bd199288dc9eea32bf29bb6",
+    "installedReceiptSha256": "2338922d1ae43e4ed239cc6514a25e2c4a3039ef116d93d4e23514faf1ea81af",
+    "newInstallation": false,
+    "dependencyLinkCommitted": false
+  },
+  "limits": [
+    "One synthetic fixture; no prior assembly or other suites rerun.",
+    "Existing user-session check and strict parser preserved. This is not real authentication/authorization or actual resource startup.",
+    "Actual legacy runtime constructor and server constructor were mocked; actual assembly's argument preservation was checked. No actual listener or dispatcher was invoked.",
+    "Node permission flags constrain filesystem/child process/worker access. No OS-level network isolation or syscall trace is claimed.",
+    "Experimental module mocking and deprecated namedExports emitted warnings; tested bytes retained unchanged.",
+    "No external network or remote freshness check; local checkpoint only."
+  ],
+  "actualAuthentication": false,
+  "actualServicesStarted": false,
+  "actualNativeOrDockerExecution": false,
+  "networkUsed": false,
+  "permissionsChanged": false,
+  "oldSuitesRerun": 0,
+  "productRuntimeReady": false
+}

@@ -96,6 +96,8 @@ export function assembleEssentialsApplicationRuntime(value){
 export function createEssentialsApplication(value){
   const config=parseEssentialsConfig(value);
   if(typeof process.getuid==='function'&&process.getuid()===0)throw Error('BUSINESS_USER_SESSION_REQUIRED');
+  // Reject the dormant provider before constructing any startup component.
+  if(config.localRuntime?.readProvider!==undefined)throw Error('BUSINESS_OPTIONAL_READ_PROVIDER_NOT_ACTIVATED');
   const supabaseUrl=config.supabaseUrl.replace(/\/$/,''),issuer=supabaseUrl+'/auth/v1';
   const authConfig={supabaseUrl,publishableKey:config.publishableKey,issuer,
     resource:config.resource,clientIds:config.clientIds};
