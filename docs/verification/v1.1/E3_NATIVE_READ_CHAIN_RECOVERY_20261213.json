@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "scope": "E3_NATIVE_READ_CHAIN_RECOVERY",
+  "command": [
+    "/usr/bin/env",
+    "node",
+    "docs/verification/v1.1/E3_NATIVE_READ_CHAIN_RECOVERY_20261213.mjs"
+  ],
+  "executionAttempts": 1,
+  "receipt": {
+    "processId": "9a537090-9036-4bce-a38f-91056bc38b2e",
+    "state": "EXITED",
+    "startedAt": 1797140907797,
+    "endedAt": 1797140908857,
+    "exitCode": 0,
+    "signal": null,
+    "bytesCaptured": 4454,
+    "truncated": false
+  },
+  "report": {
+    "schemaVersion": 1,
+    "scope": "ONE_SYNTHETIC_NATIVE_READ_CHAIN",
+    "baselineCommit": "f0a76598c67127fabdb17591550265334f061dd3",
+    "baselineTree": "73fff62d91cd101852d06b6ae07691802b475092",
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.21.0",
+    "status": "PASS",
+    "phase": "COMPLETE",
+    "counts": {
+      "compileAttempts": 1,
+      "initialize": 1,
+      "sessions": 1,
+      "readAttempts": 1,
+      "successfulReads": 1,
+      "close": 1,
+      "postCloseReadAttempts": 1,
+      "postCloseNewSessionAttempts": 1,
+      "authorize": 1,
+      "nodeStatus": 1,
+      "mapping": 1
+    },
+    "authority": "SYNTHETIC_READ_ONLY_ONLY",
+    "readiness": [
+      {
+        "state": "CONFIGURED",
+        "lifecycle": "NEW",
+        "ready": false,
+        "productRuntimeReady": false,
+        "files": {
+          "read": false,
+          "write": false
+        },
+        "mutations": false,
+        "credentials": false,
+        "remoteDevices": false
+      },
+      {
+        "state": "CONFIGURED",
+        "lifecycle": "INITIALIZED",
+        "ready": false,
+        "productRuntimeReady": false,
+        "files": {
+          "read": true,
+          "write": false
+        },
+        "mutations": false,
+        "credentials": false,
+        "remoteDevices": false
+      },
+      {
+        "state": "CONFIGURED",
+        "lifecycle": "CLOSED",
+        "ready": false,
+        "productRuntimeReady": false,
+        "files": {
+          "read": false,
+          "write": false
+        },
+        "mutations": false,
+        "credentials": false,
+        "remoteDevices": false
+      }
+    ],
+    "actualDispatcherExecuted": false,
+    "productBootstrapExecuted": false,
+    "productSourceChanged": false,
+    "productRuntimeReady": false,
+    "physicalDeviceAcceptance": false,
+    "actualAccountsUsed": false,
+    "dependenciesInstalled": false,
+    "dependencySubstitution": false,
+    "historicalSuitesExecuted": 0,
+    "modeChangesAfterCreation": 0,
+    "osOrServiceSettingsChanged": false,
+    "verificationMethod": "Pinned source and static call-path inspection, actual returned read, callback counts and before/after file evidence; no syscall tracing",
+    "sourceBefore": {
+      "commit": "f0a76598c67127fabdb17591550265334f061dd3",
+      "tree": "73fff62d91cd101852d06b6ae07691802b475092",
+      "branch": "work/business-essentials-recovery-20261213",
+      "trackedFiles": 506,
+      "trackedBytes": 3615455,
+      "trackedContentModeIdentitySha256": "f708a96dc563be5c14d7546cb999c26900eaa64883058c9962f77ffc3d49d796",
+      "indexSha256": "1c9ea6eeafae3c48e34add809b28f6cc1c880e6784b2290abbe857d0e2147c24",
+      "runnerSha256": "92c858c8e7636172191e0bb648f9b3e434dc8e3db01ac71ef526306794609047",
+      "nativeSourceSha256": "067c50a63c12df44c999e648a6441d5255986cda55073495223969b2d469fbc7"
+    },
+    "compile": {
+      "compiler": "/usr/bin/clang",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "errorCode": null
+    },
+    "helperBefore": {
+      "sha256": "30801791d59df049742a3e28b744b9a676a5fbd5aa8a76a873bca668e4330f85",
+      "bytes": 37120,
+      "mode": "755",
+      "mtimeMs": 1797140908429.884,
+      "ctimeMs": 1797140908429.884
+    },
+    "fixture": {
+      "projectId": "native-chain-fixture",
+      "relativePath": "approved.txt",
+      "before": {
+        "sha256": "ee3155bf76641b2062357a8052f948ac63c9d70eaf48a17fda0d8561b25f3e30",
+        "bytes": 32,
+        "mode": "600",
+        "mtimeMs": 1797140908436.7407,
+        "ctimeMs": 1797140908436.7407
+      },
+      "after": {
+        "sha256": "ee3155bf76641b2062357a8052f948ac63c9d70eaf48a17fda0d8561b25f3e30",
+        "bytes": 32,
+        "mode": "600",
+        "mtimeMs": 1797140908436.7407,
+        "ctimeMs": 1797140908436.7407
+      },
+      "unchanged": true
+    },
+    "bridgeReadiness": {
+      "state": "CONFIGURED",
+      "ready": false,
+      "productRuntimeReady": false,
+      "files": {
+        "read": true,
+        "write": false
+      },
+      "mutations": false,
+      "credentials": false,
+      "remoteDevices": false
+    },
+    "readResult": {
+      "projectId": "native-chain-fixture",
+      "relativePath": "approved.txt",
+      "offset": 0,
+      "bytes": 32,
+      "size": 32,
+      "content": "Synthetic approved native read.\n",
+      "hasMore": false,
+      "contentSha256": "ee3155bf76641b2062357a8052f948ac63c9d70eaf48a17fda0d8561b25f3e30"
+    },
+    "postCloseReadCode": "BUSINESS_FILE_READ_LIFECYCLE_CLOSED",
+    "postCloseNewSessionCode": "BUSINESS_FILE_READ_LIFECYCLE_CLOSED",
+    "helperAfter": {
+      "sha256": "30801791d59df049742a3e28b744b9a676a5fbd5aa8a76a873bca668e4330f85",
+      "bytes": 37120,
+      "mode": "755",
+      "mtimeMs": 1797140908429.884,
+      "ctimeMs": 1797140908429.884
+    },
+    "helperUnchanged": true,
+    "ownedTemporaryRemoved": true,
+    "sourceAfter": {
+      "commit": "f0a76598c67127fabdb17591550265334f061dd3",
+      "tree": "73fff62d91cd101852d06b6ae07691802b475092",
+      "branch": "work/business-essentials-recovery-20261213",
+      "trackedFiles": 506,
+      "trackedBytes": 3615455,
+      "trackedContentModeIdentitySha256": "f708a96dc563be5c14d7546cb999c26900eaa64883058c9962f77ffc3d49d796",
+      "indexSha256": "1c9ea6eeafae3c48e34add809b28f6cc1c880e6784b2290abbe857d0e2147c24",
+      "runnerSha256": "92c858c8e7636172191e0bb648f9b3e434dc8e3db01ac71ef526306794609047",
+      "nativeSourceSha256": "067c50a63c12df44c999e648a6441d5255986cda55073495223969b2d469fbc7"
+    },
+    "trackedSourceUnchanged": true
+  },
+  "publicationNote": "Transient uid/gid/inode/device numbers for owned temporary files omitted from published report; original runner compared them. No absolute fixture paths or real identity data.",
+  "limits": [
+    "One successful native read; one additional lifecycle-rejected read attempt; no second helper operation requested.",
+    "Native call count is inferred from the inspected fixed code path, actual result and unchanged callback counts, not separately instrumented process tracing.",
+    "Normal shutdown after the completed read only; no concurrent drain/cancellation proof.",
+    "macOS arm64 only; no dispatcher, product bootstrap, actual accounts/devices or installation acceptance.",
+    "Existing tracked files verified against original Git blob IDs before/after; atime excluded."
+  ]
+}
