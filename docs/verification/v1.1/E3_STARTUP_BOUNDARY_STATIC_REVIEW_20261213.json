@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "scope": "STARTUP_BOUNDARY_STATIC_REVIEW_ONLY",
+  "baselineCommit": "27f8169c1ede4bb793f1771584409d9699f87f33",
+  "baselineTree": "c67d49951777bb03680fd1ff58417db245346358",
+  "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+  "status": "BLOCKED_NO_EXISTING_SAFE_STARTUP_SEAM",
+  "reviewReceipts": [
+    {
+      "processId": "f51026c1-8618-484f-b053-24f4da3d50e6",
+      "state": "EXITED",
+      "startedAt": 1797148059510,
+      "endedAt": 1797148059764,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 5544,
+      "truncated": false
+    },
+    {
+      "processId": "9b8a5a88-f2db-4efc-af5f-8a5e1bd2b845",
+      "state": "EXITED",
+      "startedAt": 1797148115032,
+      "endedAt": 1797148115193,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 634,
+      "truncated": false
+    }
+  ],
+  "baselineState": {
+    "head": "27f8169c1ede4bb793f1771584409d9699f87f33",
+    "tree": "c67d49951777bb03680fd1ff58417db245346358",
+    "upstream": "27f8169c1ede4bb793f1771584409d9699f87f33",
+    "branch": "work/business-essentials-recovery-20261213",
+    "status": "",
+    "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+    "indexSha256": "ed95a82ee1d7c8a24fbea89a8d8b841ea57414003cc0f756a91e227cc472660d"
+  },
+  "reviewedSourceSha256": {
+    "scripts/business/v1.1/essentials/application.mjs": "5e5e7ad7dad32f06dfad0d5034c846b94d50db54b05995ccf7ee0b41c3ae7748",
+    "scripts/business/v1.1/essentials/application.test.mjs": "e01d066a13f066a819d1d71ea3724732c0215c557a90e311a7981cbea8f8ef03",
+    "scripts/business/v1.1/essentials/application-optional-read.fixture.test.mjs": "d6f01127f53907dc0f170a0eff35574b974b8d36762c937f6ec0f1c97a59b73f",
+    "scripts/business/v1.1/essentials/optional-read-assembly.mjs": "0137b5a27822a8f52c36cde80167cb842201da8c199e3a4ed08a939f7868e840",
+    "scripts/business/v1.1/essentials/oauth-auth.mjs": "8c8b3a1bc4763dd88f077d219f22d4542557fc4197a83acb3a4d9cab9e12fa2a",
+    "scripts/business/v1.1/essentials/control-plane.mjs": "a9d7e5aca914fe0752bd8da9740e9b6bbaddf539b2e48dd86a306ed1f3d28980",
+    "scripts/business/v1.1/essentials/mcp-server.mjs": "bd68f781b5dcee5ac7db1c2098ea49e0c8f5029d34a7071a3e13887003c984f5",
+    "scripts/business/v1.1/business-v11-server.mjs": "f19d60d97d43a600d7a3fcf1f99fb76d5b3939fa47dd9e1bc78999d116da34a9",
+    "docs/verification/v1.1/E3_APPLICATION_OPTIONAL_READ_CHECKPOINT_20261213.json": "18266ddb53a6275ee553ddc4f8fefe6ea8661a19d27c9d2154e8b3c36e37e9e1"
+  },
+  "findings": {
+    "controlPlaneConstructionLine": 102,
+    "tokenVerifierConstructionLine": 103,
+    "localAssemblyLine": 104,
+    "startupGuardLine": 107,
+    "serverConstructionLine": 108,
+    "entrypointListenerLine": 9,
+    "guardCode": "BUSINESS_OPTIONAL_READ_PROVIDER_NOT_ACTIVATED",
+    "guardBeforeServerConstruction": true,
+    "guardBeforeAuthFactoryConstruction": false,
+    "existingFactoryInjection": false,
+    "scopedExistingMockIdentified": false,
+    "scopedMockMatches": [],
+    "totalMockPatternMatches": 4,
+    "selectedCaseExecution": "NOT_EXECUTED",
+    "absentCaseExecution": "NOT_EXECUTED",
+    "reason": "Static order does not meet the requested pre-auth boundary; no existing side-effect-free factory seam was identified. Auth object construction is not itself proof of actual authentication or a network request."
+  },
+  "proposedMinimalChangeNotImplemented": [
+    "Reject explicit localRuntime.readProvider after strict parsing and ordinary-user validation, before control-plane and token-verifier construction. Retain independent assembly and downstream defensive guard.",
+    "Add one trusted code-level startup composition seam for control-plane, verifier and server factories. Production uses original fixed factories; no public config or MCP injection.",
+    "One isolated fixture: fake factories only, explicit selection stops before every factory; absent selection passes existing arguments and actual legacy assembly. No listen, dispatcher, authentication or native helper execution."
+  ],
+  "priorAssemblyPass": "Historical two-case assembly receipt remains separate; not a startup pass.",
+  "testsExecuted": 0,
+  "productSourceChanges": 0,
+  "additionalInstalls": 0,
+  "actualServicesExecuted": false,
+  "networkUsed": false,
+  "remoteFreshnessChecked": false,
+  "permissionsChanged": false,
+  "productRuntimeReady": false
+}
