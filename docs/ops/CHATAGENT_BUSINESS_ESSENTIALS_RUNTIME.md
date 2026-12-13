@@ -105,10 +105,33 @@ execution contract. UID and GID must both be positive. The product does not
 install Docker or change the user's Docker/OS privileges. Missing or failed exec
 configuration yields unavailable process tools and overall `ready:false`.
 
-No initialization flag silently creates or replaces an existing identity,
-mapping, audit or binding state. Minimum setup/enroll/approve flows must provide
-these states before the runtime is an installable product. Hand-editing JSON is
-not considered completion of that installation requirement.
+### Explicit first-run setup (macOS)
+
+With the same public config and an existing approved workspace root, set the
+four state paths under one **new** installation directory:
+
+- nodeIdentityPath: <installation>/node-identity.json
+- mappingStateDir: <installation>/mapping
+- auditStateDir: <installation>/audit
+- bindingStateDir: <installation>/bindings
+
+The installation parent must already exist, be canonical, owned by the current
+user and not writable by group/others. The installation must not overlap any
+workspace. Run:
+
+```sh
+npm run start:business:essentials -- setup "My Mac"
+```
+
+This creates a fresh private identity, mapping, audit and binding state using
+the same constructors as startup. It does not start the service, install native
+helpers/Docker, enroll or approve a node, or change existing permissions.
+An existing installation is rejected without replacement. If interrupted after
+creation, preserve the partial installation for manual recovery; do not delete
+or regenerate identity automatically. The setup result remains ready:false and
+productRuntimeReady:false, with enrollmentRequired:true. Normal startup still
+opens state with initialize:false. OAuth, node registration/approval, native
+helper installation, Windows/Linux setup and remote connection remain required.
 
 Each file/process request validates the current project policy and fresh node
 state. Local effects are restricted to this approved, owned `PERSONAL_NODE`.
