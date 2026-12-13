@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "scope": "E3_OPTIONAL_READ_ASSEMBLY_ONLY",
+  "baselineCommit": "91f25a61bd31900717b2c9b44ede528ed24e1662",
+  "baselineTree": "de42fe88c89ff1bc849e744769ac0bb103efd281",
+  "sourceSha256": {
+    "scripts/business/v1.1/essentials/optional-read-assembly.mjs": "abf2986a09f2dafe2057f799c9d5b08448db116235b978d1523ec5ed65cfd4e1",
+    "scripts/business/v1.1/essentials/optional-read-assembly.fixture.test.mjs": "be89ddcffd5ee09e2257c7ae450d1bea4457d5bbb6357549413115ec4dc9bc40"
+  },
+  "execution": {
+    "host": "Mac Studio",
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.21.0",
+    "environmentObservationProcessId": "a5f7f044-bb07-40b3-bd8b-748e5d0c2c63",
+    "argv": [
+      "/usr/bin/env",
+      "node",
+      "--test",
+      "scripts/business/v1.1/essentials/optional-read-assembly.fixture.test.mjs"
+    ],
+    "attempts": 1,
+    "receipt": {
+      "processId": "8a4b6c21-cdea-422a-a117-de91fb0acb8c",
+      "state": "EXITED",
+      "startedAt": 1797141496072,
+      "endedAt": 1797141496164,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 368,
+      "truncated": false
+    },
+    "output": "[stdout] ✔ absent read settings keep the existing macOS runtime by identity without creating a provider (0.570541ms)\n[stdout] ✔ one explicit synthetic read configuration assembles one dormant provider beside the unchanged legacy runtime (0.360166ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.243292\n"
+  },
+  "summary": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "cases": [
+    {
+      "configuration": "ABSENT",
+      "legacyRuntimeIdentityPreserved": true,
+      "legacySessionIdentityPreserved": true,
+      "providerCount": 0,
+      "legacyEffects": 0,
+      "mappingLookups": 0
+    },
+    {
+      "configuration": "SYNTHETIC_EXPLICIT",
+      "legacyRuntimeIdentityPreserved": true,
+      "legacySessionIdentityPreserved": true,
+      "providerCount": 1,
+      "providerConfigurationState": "CONFIGURED",
+      "providerLifecycle": "NEW",
+      "providerReadAvailable": false,
+      "providerWriteAvailable": false,
+      "legacyEffects": 0,
+      "mappingLookups": 0
+    }
+  ],
+  "dependenciesInstalled": false,
+  "dependencySubstitution": false,
+  "productApplicationImported": false,
+  "productBootstrapChanged": false,
+  "actualDispatcherExecuted": false,
+  "actualLegacyRuntimeExecuted": false,
+  "providerInitialized": false,
+  "nativeHelperExecuted": false,
+  "actualAuthenticationExecuted": false,
+  "historicalSuitesExecuted": 0,
+  "newWriteOrExecutionCapability": false,
+  "productRuntimeReady": false,
+  "limits": [
+    "Legacy behavior is observed through an immutable in-memory representation of its session and lifecycle interface, not the actual runtime.",
+    "The actual read bridge and lifecycle constructors are used with synthetic identity, registry and helper configuration; the provider stays NEW, with no session or read executed.",
+    "Standalone config parser and assembly slot are not yet imported by application.mjs or mcp-server.mjs. The actual strict application schema does not yet accept this optional field.",
+    "No node_modules at persistent DEV root; locked Zod 4.6.7 unavailable there. No replacement or install attempted.",
+    "Only the two normal assembly fixtures were executed. No new malformed-configuration suite, cross-OS verification, product activation or release acceptance."
+  ]
+}
