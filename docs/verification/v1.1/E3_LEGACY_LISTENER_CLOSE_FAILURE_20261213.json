@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "scope": "LEGACY_MCP_SERVER_LISTENER_CLOSE_FAILURE_ONLY",
+  "baselineCommit": "d9251967681010f9a3922d013f7735c4b507bfd9",
+  "baselineTree": "ee5139679e44d5fe08ad55663b0a0b83349f8148",
+  "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+  "sourceSha256": {
+    "scripts/business/v1.1/essentials/mcp-server.mjs": "ffbf34ae57dd3150bcf058660aa5c6efe5f7fed5afc67f4e96c5992192389633",
+    "scripts/business/v1.1/essentials/mcp-server-close-failure.fixture.test.mjs": "bcc933b2b2314f58dd2ff2c04015c096ad96ec0d4a2a4518a69f495338061742"
+  },
+  "patchSha256": "9387cd6a58f96f7ec15b987e515509797c8cd151c5b335b22a61e002c44d75d8",
+  "priorDesignEvidenceSha256": "e75fe56e33d308d7784614a5b41ff9c5008e3af4b2a85700bfb0eb13be908e5a",
+  "execution": {
+    "node": "v24.21.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "fixture": "scripts/business/v1.1/essentials/mcp-server-close-failure.fixture.test.mjs",
+    "invocations": 2,
+    "completedProductBoundaryTests": 1,
+    "flags": [
+      "--permission",
+      "--allow-fs-read=<isolated-checkout>",
+      "--allow-fs-read=<verified-isolated-dependencies>",
+      "--allow-fs-read=<owned-tmp>",
+      "--experimental-test-module-mocks",
+      "--test-isolation=none",
+      "--test"
+    ],
+    "receipt": {
+      "processId": "b80b87ee-f052-494e-afbc-0a61e602aaa1",
+      "state": "EXITED",
+      "startedAt": 1797150541247,
+      "endedAt": 1797150541325,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 432,
+      "truncated": false
+    },
+    "output": "[stdout] ✔ listener close rejection attempts existing runtime cleanup once and preserves the original error (6.170292ms)\n[stdout] ℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11.161209\n[stderr] (node:32493) ExperimentalWarning: Module mocking is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  "initialFixtureFailure": {
+    "receipt": {
+      "processId": "e89ded8a-67a4-42bc-aef9-6098b0c964b9",
+      "state": "FAILED",
+      "startedAt": 1797150500813,
+      "endedAt": 1797150500882,
+      "exitCode": 1,
+      "signal": null,
+      "bytesCaptured": 1574,
+      "truncated": false
+    },
+    "output": "[stdout] ✖ listener close rejection attempts existing runtime cleanup once and preserves the original error (3.584542ms)\n[stdout] ℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8.73625\n\n✖ failing tests:\n\ntest at scripts/business/v1.1/essentials/mcp-server-close-failure.fixture.test.mjs:7:1\n✖ listener close rejection attempts existing runtime cleanup once and preserves the original error (3.584542ms)\n  TypeError: Cannot redefine property: createServer\n      at defineProperty (<anonymous>)\n      at Object.cjsMockModuleLoad (node:internal/test_runner/mock/mock:1012:5)\n      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n      at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:372:15)\n      at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:244:9)\n      at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n      at async node:internal/modules/esm/loader:647:26\n      at async TestContext.<anonymous> (file://<isolated-checkout>/scripts/business/v1.1/essentials/mcp-server-close-failure.fixture.test.mjs:43:17)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n[stderr] (node:32468) ExperimentalWarning: Module mocking is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+    "fixtureSha256": "220d1b347f9dfc143659e4b5de12516f5305134c0f97ba4505142ced419ff077",
+    "preservedArtifactSha256": "465b1547ba9c68fa6dd578821d9d8a549858c12a7e9aa7b4f9c5eb420b9b6a30",
+    "correction": "Use a mutable default-export mock object because Node defines named exports on that object. Fixed test-only HTTP replacement remains identical; no product or permission change.",
+    "productImportReached": false,
+    "rawOutputSha256": "8493a66585d5aeed18c15672ee4ac8d4d1ecf2a3d4bacdf34c21089ba115a01e"
+  },
+  "summary": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "observations": {
+    "fakeListenerCloseAttempts": 1,
+    "fakeRuntimeCloseAttempts": 1,
+    "originalErrorIdentityPreserved": true,
+    "repeatWhilePendingAdditionalCalls": 0,
+    "repeatAfterFailureAdditionalCalls": 0,
+    "normalCloseOrderPreservedStatically": true,
+    "existingClosedLatchPreserved": true
+  },
+  "preservation": {
+    "receipt": {
+      "processId": "61bcbe40-695e-43ad-9e79-49045016a0d5",
+      "state": "EXITED",
+      "startedAt": 1797150570310,
+      "endedAt": 1797150570684,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 2080,
+      "truncated": false
+    },
+    "status": "PASS_ISOLATED_LISTENER_CLOSE_PRESERVATION",
+    "baselineCommit": "d9251967681010f9a3922d013f7735c4b507bfd9",
+    "baselineTree": "ee5139679e44d5fe08ad55663b0a0b83349f8148",
+    "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+    "sourceSha256": {
+      "scripts/business/v1.1/essentials/mcp-server.mjs": "ffbf34ae57dd3150bcf058660aa5c6efe5f7fed5afc67f4e96c5992192389633",
+      "scripts/business/v1.1/essentials/mcp-server-close-failure.fixture.test.mjs": "bcc933b2b2314f58dd2ff2c04015c096ad96ec0d4a2a4518a69f495338061742"
+    },
+    "patchSha256": "9387cd6a58f96f7ec15b987e515509797c8cd151c5b335b22a61e002c44d75d8",
+    "patchBytes": 5197,
+    "firstMockFailureSha256": "465b1547ba9c68fa6dd578821d9d8a549858c12a7e9aa7b4f9c5eb420b9b6a30",
+    "priorDesignEvidenceSha256": "e75fe56e33d308d7784614a5b41ff9c5008e3af4b2a85700bfb0eb13be908e5a",
+    "protectedSourceSha256": {
+      "scripts/business/v1.1/essentials/application.mjs": "e31008bf0ee2f0ef67dca232eeb1dd926865c4c4571d1da28666533728506b11",
+      "scripts/business/v1.1/essentials/optional-read-assembly.mjs": "0137b5a27822a8f52c36cde80167cb842201da8c199e3a4ed08a939f7868e840",
+      "scripts/business/v1.1/platform/file-read/runtime-read-lifecycle.mjs": "eba059e0219d1ded0bdda09afa2609fcbb7f154f0f8e7830e2420e2f9a5703b3",
+      "scripts/business/v1.1/business-v11-server.mjs": "f19d60d97d43a600d7a3fcf1f99fb76d5b3939fa47dd9e1bc78999d116da34a9",
+      "scripts/business/v1.1/essentials/local-runtime.mjs": "958edf6e41cf8df407d24970d132d46e82db92cb736b1e2f3267127de4e7c7bc",
+      "scripts/business/v1.1/essentials/application-startup-boundary.fixture.test.mjs": "a0f08a4610a8e00eabe033f1a3ad1f4320604fcc767e7f4df4ab10464c7629dd"
+    },
+    "exactCloseBlockOnly": true,
+    "existingClosedLatchPreserved": true,
+    "normalCloseOrderPreservedStatically": true,
+    "dependencyFilesVerifiedAfter": 4359,
+    "persistentHead": "d9251967681010f9a3922d013f7735c4b507bfd9",
+    "persistentCachedUpstream": "a87359caac45b2f79583f2cb399d0bf24f088b93",
+    "persistentIndexSha256": "5c7077b9762b736934bc6972f13bce1b51fc2ecc705364743c0298d3437390b1",
+    "persistentWorkingTreeClean": true,
+    "providerOwnership": "NOT_CONNECTED",
+    "productRuntimeReady": false
+  },
+  "limits": [
+    "Actual mcp-server factory and close flow evaluated against fixed test-only HTTP, SDK, catalog and dispatcher mocks, plus a fake runtime; no socket, actual server instance, auth, requests, real runtime or process/native execution.",
+    "Only listener callback rejection with successful fake runtime cleanup was exercised. Normal flow and secondary runtime failure precedence were reviewed statically, not separately executed. Secondary runtime cleanup failure on the listener-error path does not replace the primary error.",
+    "Existing repeated close returns immediately even after first close failure; no claim of recovered listener state or completed drain.",
+    "Node permission model restricts file/process access, not OS-level network isolation; network effects are excluded by the fixed mocks and uninvoked handlers.",
+    "First fixture setup failed because a frozen mock default object could not accept named export definition; product import was not reached. Only the test-local mock object was corrected; product bytes unchanged."
+  ],
+  "providerOwnership": "NOT_CONNECTED",
+  "newProviderActivation": false,
+  "actualServicesStarted": false,
+  "actualAuthExecuted": false,
+  "actualRequestDispatchExecuted": false,
+  "actualNativeOrOtherRuntimeProcessExecuted": false,
+  "networkUsed": false,
+  "additionalInstalls": 0,
+  "oldSuitesExecuted": 0,
+  "permissionsChanged": false,
+  "productRuntimeReady": false,
+  "rawIsolatedReceiptSha256": "6a66514e7331305f0ce87bf1e15db832e837be6aa827a6df06a0c60e374a2c09",
+  "publicationNote": "Only the failed fixture stack path was normalized in this checkpoint; full raw receipt is retained in the isolated DEV."
+}

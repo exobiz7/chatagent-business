@@ -234,9 +234,15 @@ export function createEssentialsMcpServer({
     },
     async close(){
       if(closed)return;closed=true;
-      if(bound){
-        const stopped=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
-        server.closeIdleConnections();await stopped;
+      try{
+        if(bound){
+          const stopped=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+          server.closeIdleConnections();await stopped;
+        }
+      }catch(error){
+        // Attempt existing runtime cleanup once; preserve the primary listener failure.
+        if(localRuntime)try{await localRuntime.close();}catch{}
+        throw error;
       }
       if(localRuntime)await localRuntime.close();
     }
