@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "scope": "OPTIONAL_READ_CLOSE_OWNERSHIP_STATIC_DESIGN_ONLY",
+  "baselineCommit": "a87359caac45b2f79583f2cb399d0bf24f088b93",
+  "baselineTree": "a2db2b2d21621b31af3e6bb0c9501bcdbfb4d476",
+  "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+  "baselineIndexSha256": "4c730d32c4faaa1e7aefbd9c2c50cce969e1371e1ccd1e81fab106e0750539fb",
+  "branch": "work/business-essentials-recovery-20261213",
+  "cachedUpstream": "a87359caac45b2f79583f2cb399d0bf24f088b93",
+  "reviewReceipt": {
+    "processId": "66272ba1-45ae-4eb2-bb2f-f8bfc71d031b",
+    "state": "EXITED",
+    "exitCode": 0
+  },
+  "reviewedSourceSha256": {
+    "scripts/business/v1.1/essentials/application.mjs": "e31008bf0ee2f0ef67dca232eeb1dd926865c4c4571d1da28666533728506b11",
+    "scripts/business/v1.1/essentials/optional-read-assembly.mjs": "0137b5a27822a8f52c36cde80167cb842201da8c199e3a4ed08a939f7868e840",
+    "scripts/business/v1.1/platform/file-read/runtime-read-lifecycle.mjs": "eba059e0219d1ded0bdda09afa2609fcbb7f154f0f8e7830e2420e2f9a5703b3",
+    "scripts/business/v1.1/essentials/mcp-server.mjs": "bd68f781b5dcee5ac7db1c2098ea49e0c8f5029d34a7071a3e13887003c984f5",
+    "scripts/business/v1.1/business-v11-server.mjs": "f19d60d97d43a600d7a3fcf1f99fb76d5b3939fa47dd9e1bc78999d116da34a9",
+    "scripts/business/v1.1/essentials/local-runtime.mjs": "958edf6e41cf8df407d24970d132d46e82db92cb736b1e2f3267127de4e7c7bc",
+    "scripts/business/v1.1/essentials/application-startup-boundary.fixture.test.mjs": "a0f08a4610a8e00eabe033f1a3ad1f4320604fcc767e7f4df4ab10464c7629dd"
+  },
+  "status": "DESIGN_ONLY_NO_EXISTING_PROVIDER_CLOSE_OWNERSHIP",
+  "findings": [
+    "application.mjs:100 early guard blocks explicit provider before construction; :109 defensive guard blocks non-null assembled provider; :111 passes only localRuntime.",
+    "optional-read-assembly.mjs:30-38 returns independent handles, no activation/close ownership transfer; productRuntimeReady:false.",
+    "mcp-server.mjs:121-146 accepts only localRuntime. :216-234 listen binds then initializes; failure closes bound listener and throws. :235-243 close sets closed before await; repeats return immediately; after successful shutdown or never-bound path only localRuntime.close() is called. Listener close rejection skips runtime cleanup.",
+    "business-v11-server.mjs:5-23 normal stop and startup failure after app assignment call app.close(); factory failure before assignment cannot use that cleanup.",
+    "runtime-read-lifecycle.mjs:41-46 close sets CLOSED, does not ensure single invocation or drain. local-runtime.mjs:149-161 legacy closePromise memoizes own cleanup and waits for initialization."
+  ],
+  "conclusion": "No existing server-owned readProvider while both guards hold. Substituting fake provider in localRuntime slot proves only legacy behavior, not coexistence. New composite owner or registration would be a new integration seam. No mock execution or product change authorized on this basis.",
+  "candidateDesign": {
+    "status": "PROPOSED_ONLY",
+    "point": "Reuse existing localRuntime.close() boundary at mcp-server.mjs:241 and shared app.close flow in a separately authorized integration slice, via internal assembly-owned lifecycle composition only.",
+    "invariants": [
+      "Absent provider: retain existing runtime reference, args, results/errors and repeat-close semantics.",
+      "Future owned provider: one handle, latch close attempt before invocation, no retry after failure. Close only after successful listener shutdown or never-bound/no-admission cleanup. Preserve legacy cleanup even if provider fails; preserve primary legacy error if both fail. Do not change existing drain-failure behavior.",
+      "Do not change initialize, forSession, routing, files/mapping/processes/augmentNodes/readiness or add external configuration, tools, authority or startup paths.",
+      "Future constructor failure before app assignment needs explicit ownership accounting, not assumed cleanup."
+    ],
+    "futureAcceptance": [
+      "Normal and startup-failure-after-assignment cleanup with mock handles only: legacy/provider close once each; repeats add no calls.",
+      "No-provider control preserves original legacy close behavior. Check failure precedence separately if changed. No real listener or native effects."
+    ]
+  },
+  "execution": {
+    "mockTestsExecuted": 0,
+    "productSourceChanges": 0,
+    "additionalInstalls": 0,
+    "servicesStarted": false,
+    "actualRuntimeExecuted": false,
+    "requestRoutingChanged": false,
+    "networkUsed": false,
+    "remoteFreshnessChecked": false,
+    "permissionsChanged": false,
+    "mergePerformed": false,
+    "deploymentPerformed": false
+  },
+  "productRuntimeReady": false,
+  "preparationNote": "Combined evidence+commit request rejected with PAYLOAD_LIMIT before execution. Separate create-only evidence operation; no product execution."
+}
