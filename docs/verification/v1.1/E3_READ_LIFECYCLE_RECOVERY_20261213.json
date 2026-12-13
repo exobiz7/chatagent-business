@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "scope": "READ_LIFECYCLE_RECONSTRUCTION_ONLY",
+  "baselineCommit": "1a20d766c86bd49c936b8bfb47c7a123018eadcb",
+  "baselineTree": "4f2a631166a6b266e4eddc47ba0c0b968718eb82",
+  "originalCandidateRecovered": false,
+  "sourceSha256": {
+    "runtime-read-lifecycle.mjs": "eba059e0219d1ded0bdda09afa2609fcbb7f154f0f8e7830e2420e2f9a5703b3",
+    "runtime-read-bootstrap.fixture.test.mjs": "afe9415f4b7d889cf868d0f87dbefb608efdb3a6e4d456e14558c5fe38023e31"
+  },
+  "execution": {
+    "host": "Mac Studio",
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.21.0",
+    "environmentObservationProcessId": "691783e1-f371-42dc-9775-59dae0020a69",
+    "argv": [
+      "/usr/bin/env",
+      "node",
+      "--test",
+      "scripts/business/v1.1/platform/file-read/runtime-read-bootstrap.fixture.test.mjs"
+    ],
+    "attempts": 1,
+    "receipt": {
+      "processId": "bcf055a8-c3b8-4c89-9e8f-763987b46c30",
+      "state": "EXITED",
+      "startedAt": 1797140114838,
+      "endedAt": 1797140114939,
+      "exitCode": 0,
+      "signal": null,
+      "bytesCaptured": 353,
+      "truncated": false
+    },
+    "output": "[stdout] ✔ configured memory bridge: one normal read, completed close, no retained-session access (0.994334ms)\n[stdout] ✔ actual unconfigured bridge: initialize, unchanged unavailable result, close without authority calls (0.337958ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.209417\n"
+  },
+  "summary": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "historicalSuitesRepeated": 0,
+  "actualDispatcherExecuted": false,
+  "nativeHelperExecuted": false,
+  "actualUnconfiguredBridgeExecuted": true,
+  "authorityCallbacks": 0,
+  "productBootstrapChanged": false,
+  "installationPerformed": false,
+  "productRuntimeReady": false,
+  "limitations": [
+    "Successful read response is an in-memory fixture.",
+    "Real bridge tested only in UNCONFIGURED state.",
+    "Existing local Zod version 4.4.3 differs from locked 4.6.7; no dependency installation or substitution.",
+    "Normal shutdown after completed reads only; not cancellation or draining of concurrent calls.",
+    "Windows and Linux not tested for reconstructed code."
+  ]
+}

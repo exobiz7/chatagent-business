@@ -174,3 +174,40 @@ Official references:
 - [Microsoft GetFileInformationByHandleEx](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex)
 - [Linux openat2](https://man7.org/linux/man-pages/man2/openat2.2.html)
 - [Apple open flags](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/open.2.html)
+
+## Recovered optional read lifecycle (2026-12-13)
+
+The persistent recovery branch reconstructs the missing lifecycle source from
+the preserved contract, not from the unavailable original bytes.
+`createReadOnlyRuntimeLifecycle({bridge})` in `runtime-read-lifecycle.mjs`
+adds `initialize` and `close` to the existing `forSession/getReadiness`
+interface. It exposes only the four fixed read methods and keeps configuration
+state (CONFIGURED/UNCONFIGURED/UNSUPPORTED) separate from lifecycle
+(NEW/INITIALIZED/CLOSED). Initialization does not initialize the helper or
+consult authority. A configured initialized bridge is still not a ready
+product. Every state retains `ready:false`, `productRuntimeReady:false`,
+write/mutations/credentials/remoteDevices false.
+
+Session creation before initialization and after closure is blocked. Previously
+issued read methods check lifecycle again on each invocation, so normal closure
+also blocks their subsequent calls. Normal shutdown assumes outstanding reads
+have completed; this wrapper does not cancel or drain concurrent native work.
+No product runtime/bootstrap, existing macOS path or bridge implementation is
+changed.
+
+Run the new fixture only:
+
+```sh
+node --test scripts/business/v1.1/platform/file-read/runtime-read-bootstrap.fixture.test.mjs
+```
+
+Mac Studio darwin arm64, Node v24.21.0: two tests passed, exit 0, no failures,
+cancellations or skips. The configured read is an in-memory fixture; the actual
+bridge is tested only in UNCONFIGURED state (zero authority/node calls).
+Unlike the previous unavailable candidate's reported dispatcher fixture,
+this reconstruction test directly exercises the lifecycle/bridge interface
+because the DEV has no installed Zod and the old repository's Zod 4.4.3 is
+not the pinned 4.6.7. No dependencies are installed or substituted.
+The dispatcher/native configured chain, Windows/Linux execution, actual
+product bootstrap and release gates remain unverified. No historical suites
+were rerun. See [execution receipt](../../../../../docs/verification/v1.1/E3_READ_LIFECYCLE_RECOVERY_20261213.json).

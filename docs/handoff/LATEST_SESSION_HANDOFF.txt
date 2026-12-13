@@ -1,4 +1,16 @@
 ChatAgent Business — CURRENT PERSISTENT DEV RECOVERY HANDOFF
+2026-12-13 KST / E3 optional read lifecycle reconstruction.
+Canonical DEV: /Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business_essentials_dev_20261213
+Branch: work/business-essentials-recovery-20261213. Parent 1a20d766c86bd49c936b8bfb47c7a123018eadcb, tree 4f2a631166a6b266e4eddc47ba0c0b968718eb82.
+Original lifecycle candidate not recovered; new source, no inherited verification claim.
+New platform/file-read/runtime-read-lifecycle.mjs and runtime-read-bootstrap.fixture.test.mjs: four-method lifecycle interface around existing bridge; only fixed read methods, configuration state separate from NEW/INITIALIZED/CLOSED. No startup/helper I/O, no newly exposed write/execute/mapping capability, existing read closures blocked after close. Normal close after completed reads only; no in-flight drain/cancel guarantee. All ready/productRuntimeReady flags false.
+Mac Studio darwin arm64 Node v24.21.0, actual node --test of new fixture only: 2/2 PASS, exit 0, fail/cancel/skip 0. Process bcf055a8-c3b8-4c89-9e8f-763987b46c30. Raw receipt: docs/verification/v1.1/E3_READ_LIFECYCLE_RECOVERY_20261213.json.
+Configured success is a memory response; actual bridge only UNCONFIGURED (authorize/status callbacks 0). DEV has no installed dependency tree; old repo Zod 4.4.3 differs from pin 4.6.7. No dependency substitution or install. No actual dispatcher or native helper invocation this slice; Windows/Linux not verified. All historical suites not rerun.
+NEXT: configured real bridge through lifecycle to existing native read helper, one owned synthetic approved file; validate normal read and completed close. Retain dispatcher delta as pending until exact locked dependency available. Then optional product bootstrap wiring, preserve macOS files/mapping/processes/augmentNodes. No actual activation/install/OAuth/remote device/ACL/OS/service changes, prior restricted suites, PR merge or deployment.
+Persistent custody: inspect working tree and actual upstream SHA; fetch, compare ancestry, preserve local and remote changes, no destructive reset/force-push. Commit the scoped files and receipt, ordinary push only after upstream comparison, verify remote SHA/tree. Do not merge before integration/release gates.
+
+--- PRIOR RECOVERY HANDOFF (preserved) ---
+ChatAgent Business — CURRENT PERSISTENT DEV RECOVERY HANDOFF
 2026-12-13 KST / E3-G6 optional binary-header reconstruction.
 Canonical development workspace: /Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business_essentials_dev_20261213
 Branch: work/business-essentials-recovery-20261213 (origin same branch).

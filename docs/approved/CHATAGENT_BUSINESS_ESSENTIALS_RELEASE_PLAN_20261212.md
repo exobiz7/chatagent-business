@@ -457,3 +457,13 @@ Windows의 실제 설치 신뢰는 계속 남는다. 선택한 패키지 형식�
 | 검증 | Mac Studio darwin arm64 Node v24.21.0, 신규 `binary-preflight.test.mjs` 13/13 PASS, exit 0, fail/skip 0 | 기존 55개 시험 미재실행, Windows/Linux 새 후보 미검증, 전체 후보 공존 미검증 |
 
 다음 복구는 선택적 읽기 수명주기 어댑터와 한정 연결 검증이다. 이후 제품 bootstrap 연결은 별도 구현으로 관리한다. E1/E2/E3/E4 및 G1/G3/G4/G5/G6 출시 게이트를 닫지 않는다. 기존 macOS 경로, 제품 운영 스위치, 권한, 실제 설치, OAuth, 기기, 배포·병합은 변경하지 않는다. `productRuntimeReady:false` 유지. 개발 작업은 영속 DEV에 commit하고 원격 선행 변경 확인 후 일반 push와 실제 원격 SHA 재조회를 통해 체크포인트를 보존한다.
+
+### 2026-12-13 영속 DEV 복구 — E3 선택적 조회 수명주기
+
+이전 원본이 확인되지 않은 `runtime-read-lifecycle.mjs`와 `runtime-read-bootstrap.fixture.test.mjs`를 보존 기준 `1a20d766c86bd49c936b8bfb47c7a123018eadcb`에서 새로 구현했다. 원본 SHA 동일성이나 이전 시험 결과의 승계를 주장하지 않는다.
+
+- 실제 서버가 요구하는 initialize/close/forSession/getReadiness 인터페이스와 기존 읽기 bridge의 차이를 별도 얇은 wrapper로 보완. 구성 상태와 NEW/INITIALIZED/CLOSED를 분리하고 읽기 네 메서드만 노출한다. 초기화 전 및 종료 후 신규 세션·기존 세션의 읽기를 차단한다.
+- Mac Studio darwin arm64 Node v24.21.0, 신규 fixture 2/2 PASS, exit 0, fail/cancel/skip 0. 메모리 정상 읽기·완료 후 종료, 실제 UNCONFIGURED bridge의 오류 및 권한 callback 0회를 확인했다.
+- 실제 dispatcher를 사용하는 이전 후보와 달리 현재 DEV에는 lockfile Zod 4.6.7이 없고 기존 레포 설치본은 4.4.3이므로, 이번에는 직접 인터페이스 검증으로 한정했다. 의존성을 대체하거나 설치하지 않았다. native helper/dispatcher 연결 증거는 아직 없다. 정상 종료는 읽기 완료 후의 순서만 의미하며 동시 진행 중 작업의 drain/cancel 보장은 아니다.
+
+[실제 실행 영수증](../verification/v1.1/E3_READ_LIFECYCLE_RECOVERY_20261213.json)을 소스와 함께 보존한다. 다음 단계는 구성된 실제 bridge와 기존 native read helper의 단일 합성 파일 정상 연결 검증이며, dispatcher 검증은 정확한 의존성 확보를 전제로 별도로 확인한다. 기존 테스트·제품 bootstrap·macOS 경로·OAuth·기기·설치·운영·권한은 변경하지 않는다. 제품 준비 및 모든 미완료 출시 게이트 유지: `productRuntimeReady:false`.
