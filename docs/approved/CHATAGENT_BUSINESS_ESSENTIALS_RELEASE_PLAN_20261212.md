@@ -445,3 +445,15 @@ Windows의 실제 설치 신뢰는 계속 남는다. 선택한 패키지 형식�
 - [Docker Windows 설치·prerequisite](https://docs.docker.com/desktop/setup/install/windows-install/), [Docker rootless resource limits](https://docs.docker.com/engine/security/rootless/tips/)
 
 **다음 작업은 실제 OAuth 발급 계약 확정·최소 authenticated outbound transport와 Windows/Linux adapter다.** R4의 단일 실제 MCP 조립을 재사용한다. 실제 public resource/client/callback 확인, same-project audience 발급·세션 RPC 적용을 검증한 뒤 기기별 인증된 요청 전달을 연결한다. Windows/Linux 파일·DPAPI/Secret Service·설치 및 2명/3대 실기기 E2E를 출시 필수로 유지한다. AUTH-01의 실환경 검증, E1/E2/E3/E4를 완료로 올리지 않는다. 새 fixture 플랫폼·범용 host 도구·fleet 관리로 범위를 넓히지 않는다.
+
+### 2026-12-13 영속 DEV 복구 — E3/G6 선택적 바이너리 헤더 판별
+
+원본 로컬 후보 `cbf6b14f63813d5b9c6bdeea020d097e0c271e52`와 이후 수명주기 후보는 확인한 저장 위치에서 복구되지 않았다. GitHub 보존 기준 `df60e29f86383ef37186f2280cb63eec42b635da` (tree `4aed1d1513a8cc55366ac2c7c1e1e526a3acf9b0`)를 Mac Studio의 별도 영속 DEV에 확보하고 `work/business-essentials-recovery-20261213`에서 재개한다. 과거 SHA나 원본 바이트 동일성을 주장하지 않는다.
+
+| 복구 항목 | 새 구현·검증 상태 | 잔여 경계 |
+| --- | --- | --- |
+| 선택적 헤더 판별 | `binary-header.mjs`: thin little-endian Mach-O64, PE32+, little-endian ELF64; x64/arm64 | 헤더 분류만 지원. 실제 loader/ABI/OS 버전/서명/출처 신뢰 미검증 |
+| 기존 패키지 계약 공존 | trusted config의 `binaryArtifact` 한 개, 동일 read-only handle의 최대 4 KiB prefix, 전체 manifest/target/inventory/size/hash 통과 이후 판별 | 기존 manifest v1·해시 report v1 유지; 명시적 헤더 report v2. 모든 설치/실행/신뢰/readiness 플래그 false |
+| 검증 | Mac Studio darwin arm64 Node v24.21.0, 신규 `binary-preflight.test.mjs` 13/13 PASS, exit 0, fail/skip 0 | 기존 55개 시험 미재실행, Windows/Linux 새 후보 미검증, 전체 후보 공존 미검증 |
+
+다음 복구는 선택적 읽기 수명주기 어댑터와 한정 연결 검증이다. 이후 제품 bootstrap 연결은 별도 구현으로 관리한다. E1/E2/E3/E4 및 G1/G3/G4/G5/G6 출시 게이트를 닫지 않는다. 기존 macOS 경로, 제품 운영 스위치, 권한, 실제 설치, OAuth, 기기, 배포·병합은 변경하지 않는다. `productRuntimeReady:false` 유지. 개발 작업은 영속 DEV에 commit하고 원격 선행 변경 확인 후 일반 push와 실제 원격 SHA 재조회를 통해 체크포인트를 보존한다.

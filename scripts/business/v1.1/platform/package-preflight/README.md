@@ -117,3 +117,37 @@ Actual installation, code-signing issuance, secrets/OAuth, user or operational
 files, remote devices, OS/ACL/service changes, product activation, deployment,
 merge, built-in Git, generic host execution and previously restricted 001 work
 remain outside this slice. E3 and G6 overall remain incomplete.
+
+## Recovered optional binary-header contract (2026-12-13)
+
+The recovery branch starts at `df60e29`. This implementation is a new
+reconstruction of the previously reported, unavailable local-only change,
+not recovery of its exact original bytes or SHA.
+
+`createPackagePreflight({packageRoot, expected, binaryArtifact})` optionally
+selects one exact declared flat basename from trusted caller configuration.
+Without this selection the legacy v1 report and its checks are unchanged.
+With it, report v2 adds `binaryInspection:'HEADER_ONLY'`, `observedBinary`
+and `checks.binaryHeader`. The selected artifact's first 4096 bytes are
+collected from the same read-only handle during its existing hash check.
+Only after the complete manifest pin/schema/target/inventory and all artifact
+size/hash checks pass is that prefix interpreted. Counts remain null on failure.
+
+Supported headers: thin little-endian Mach-O 64, PE32+, ELF64 little-endian;
+x64 and arm64 only. Invalid, unsupported and mismatching header results block
+inspection; an unperformed check is NOT_CHECKED. No sections, loader acceptance,
+whole-binary validity, minimum OS version, dependencies, publisher or signature
+trust are established. Neither bytes nor package paths are emitted by the
+inspection report. All existing disabled installation and readiness fields
+remain false.
+
+The fixed runner now includes the original 14 and new 13 tests. Recovery
+validation executed only `binary-preflight.test.mjs` on Mac Studio
+(darwin arm64, Node v24.21.0): 13/13 PASS, exit 0, no failures or skips.
+The new test file uses inert synthetic headers and ordinary unsupported or
+mismatched cases; no inspected artifact is executed. Six format/architecture
+combinations are parsed, not six native execution environments. Existing 55
+platform tests were not repeated; their historical evidence remains attached
+to their prior commits. Windows/Linux recovery-head execution and full
+coexistence evidence remain unverified. Product wiring and installation trust
+remain open; `productRuntimeReady:false`.

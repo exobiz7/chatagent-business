@@ -1,3 +1,15 @@
+ChatAgent Business — CURRENT PERSISTENT DEV RECOVERY HANDOFF
+2026-12-13 KST / E3-G6 optional binary-header reconstruction.
+Canonical development workspace: /Volumes/SSD 4T/z_proj/proj04_chatagent/chatagent_business_essentials_dev_20261213
+Branch: work/business-essentials-recovery-20261213 (origin same branch).
+Preserved parent: df60e29f86383ef37186f2280cb63eec42b635da; tree 4aed1d1513a8cc55366ac2c7c1e1e526a3acf9b0.
+Previous cbf6b14 and lifecycle candidate were not recovered. This is a new reconstruction; do not reuse their hashes/evidence as current source proof.
+New binary-header.mjs + binary-preflight.test.mjs; preflight.mjs optional binaryArtifact exactly one declared basename; package-contract.mjs exports existing basename validator. Same descriptor bounded 4096-byte prefix during hash, inspect only after all previous checks pass. Report v1 unchanged without selection, report v2 HEADER_ONLY with observedBinary and binaryHeader stage; blocked counts null. Thin LE Mach-O64, PE32+, LE ELF64 x64/arm64 only. Not loader, provenance, signature or install trust. All readiness/installation flags false.
+Mac Studio darwin arm64 Node v24.21.0: node --test scripts/business/v1.1/platform/package-preflight/binary-preflight.test.mjs, process ba7ff93a-af0e-4dd1-9ee7-f20021e73423, exit 0, 13 PASS, 0 fail/cancel/skip. Includes hash-only report shape, same-host inert header, ordinary format/architecture mismatches and prior hash/version failure ordering. Existing 55 platform cases not rerun. Fixed package runner now includes both original 14 and new 13; full runner not executed in this recovery slice. Other OSes and exact-head coexistence not validated.
+NEXT: reconstruct runtime-read-lifecycle.mjs and its minimal synthetic connection fixture; then configured native read chain and optional product bootstrap wiring, preserving existing macOS runtime. No previous restricted suites, actual installation/signing/OAuth/devices/activation or production merge/deploy.
+Development custody: inspect clean/dirty state and actual origin branch SHA, fetch; fast-forward only when remote is ahead without local divergence; preserve both histories and review conflicts when diverged. Stage only reviewed files, commit on this persistent DEV branch, recheck upstream before ordinary push, independently verify remote SHA/tree. Never force-push or reset away unknown changes. No automatic PR merge before release gates. productRuntimeReady:false.
+
+--- PRIOR SCOPED HANDOFF (preserved) ---
 ChatAgent Business — CURRENT SCOPED PACKAGE-PREFLIGHT HANDOFF
 2026-12-13 KST / E3-G6 independent synthetic package pre-installation evidence only.
 Branch: work/business-package-preflight-20261213, based on d1cb0f1; prior user-state/read branches and PR #10 remain unchanged.

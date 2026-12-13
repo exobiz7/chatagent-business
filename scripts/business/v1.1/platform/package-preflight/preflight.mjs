@@ -2,7 +2,8 @@ import {promises as fs,constants as C} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join,isAbsolute} from 'node:path';
 import {assertNodeLocalPathShape,getRuntimePlatform} from '../runtime-platform.mjs';
-import {PACKAGE_LIMITS,decodePackageManifest,validateExpectedPackage} from './package-contract.mjs';
+import {PACKAGE_LIMITS,decodePackageManifest,validateExpectedPackage,isPackageArtifactName} from './package-contract.mjs';
+import {BINARY_HEADER_LIMIT,inspectBinaryHeader} from './binary-header.mjs';
 
 const MANIFEST='manifest.json';
 const fail=code=>{throw Error(code);};
@@ -13,7 +14,7 @@ const DISABLED=Object.freeze({installationAllowed:false,installationEntry:null,
   installationGuidance:Object.freeze([]),packageExecuted:false,signingTrustEstablished:false,
   packageTrustVerified:false,ready:false,productRuntimeReady:false});
 
-async function readFileEvidence(root,name,{maximum,expectedBytes=null,collect=false,missingCode,sizeCode}){
+async function readFileEvidence(root,name,{maximum,expectedBytes=null,collect=false,prefixLimit=0,missingCode,sizeCode}){
   const path=join(root,name);
   let before;
   try{before=await fs.lstat(path);}catch(error){if(error.code==='ENOENT')fail(missingCode);throw error;}
@@ -36,10 +37,14 @@ async function readFileEvidence(root,name,{maximum,expectedBytes=null,collect=fa
       const part=buffer.subarray(0,result.bytesRead);
       digest.update(part);
       if(collect)chunks.push(Buffer.from(part));
+      else if(prefixLimit>bytes-result.bytesRead){
+        const remaining=prefixLimit-(bytes-result.bytesRead);
+        chunks.push(Buffer.from(part.subarray(0,remaining)));
+      }
     }
     if(expectedBytes!==null&&bytes!==expectedBytes)fail(sizeCode);
     if(identity(opened)!==identity(await handle.stat()))fail('BUSINESS_PACKAGE_CHANGED');
-    return {bytes,sha256:digest.digest('hex'),buffer:collect?Buffer.concat(chunks,bytes):undefined};
+    return {bytes,sha256:digest.digest('hex'),buffer:collect?Buffer.concat(chunks,bytes):prefixLimit?Buffer.concat(chunks):undefined};
   }finally{if(handle)await handle.close();}
 }
 
@@ -61,9 +66,12 @@ async function inventory(root,files){
 // Configuration is trusted caller input, never a package-provided expected pin.
 // There is no installer, execution callback, signature/ACL probe or product import.
 export function createPackagePreflight(config={}){
-  if(!record(config)||Object.keys(config).some(k=>!['packageRoot','expected'].includes(k)))
+  if(!record(config)||Object.keys(config).some(k=>!['packageRoot','expected','binaryArtifact'].includes(k)))
     fail('BUSINESS_PACKAGE_CONFIG_INVALID');
-  const empty=config.packageRoot===undefined&&config.expected===undefined;
+  const binaryArtifact=config.binaryArtifact;
+  const inspectBinary=binaryArtifact!==undefined;
+  if(inspectBinary&&!isPackageArtifactName(binaryArtifact))fail('BUSINESS_PACKAGE_CONFIG_INVALID');
+  const empty=config.packageRoot===undefined&&config.expected===undefined&&!inspectBinary;
   let root=null,expected=null,host=null;
   try{host=getRuntimePlatform();}catch{}
   if(!empty){
@@ -82,9 +90,11 @@ export function createPackagePreflight(config={}){
     if(args.length)fail('BUSINESS_PACKAGE_INPUT_INVALID');
     const checks={manifestHash:'NOT_CHECKED',manifestSchema:'NOT_CHECKED',target:'NOT_CHECKED',
       inventory:'NOT_CHECKED',files:'NOT_CHECKED'};
-    let observed=null,verifiedFileCount=null,verifiedBytes=null,stage=null;
-    const result=(status,code)=>Object.freeze({schemaVersion:1,scope:'SYNTHETIC_PACKAGE_PREFLIGHT',status,code,
+    if(inspectBinary)checks.binaryHeader='NOT_CHECKED';
+    let observed=null,observedBinary=null,verifiedFileCount=null,verifiedBytes=null,stage=null;
+    const result=(status,code)=>Object.freeze({schemaVersion:inspectBinary?2:1,scope:'SYNTHETIC_PACKAGE_PREFLIGHT',status,code,
       executedOn,expected:publicExpected,observed,checks:Object.freeze({...checks}),
+      ...(inspectBinary?{binaryInspection:'HEADER_ONLY',observedBinary}:{}),
       verifiedFileCount,verifiedBytes,...DISABLED});
     if(state==='UNCONFIGURED')return result(state,'BUSINESS_PACKAGE_UNCONFIGURED');
     if(state==='UNSUPPORTED')return result(state,'BUSINESS_PACKAGE_PLATFORM_UNSUPPORTED');
@@ -118,18 +128,32 @@ export function createPackagePreflight(config={}){
       checks.target='PASS';
 
       stage='inventory';
+      if(inspectBinary&&!manifest.files.some(file=>file.path===binaryArtifact))
+        fail('BUSINESS_PACKAGE_BINARY_ARTIFACT_UNDECLARED');
       await inventory(root,manifest.files);
       checks.inventory='PASS';
 
       stage='files';
-      let bytes=0;
+      let bytes=0,binaryPrefix=null;
       for(const file of manifest.files){
+        const selected=inspectBinary&&file.path===binaryArtifact;
         const evidence=await readFileEvidence(root,file.path,{maximum:PACKAGE_LIMITS.fileBytes,expectedBytes:file.bytes,
-          missingCode:'BUSINESS_PACKAGE_ARTIFACT_MISSING',sizeCode:'BUSINESS_PACKAGE_ARTIFACT_SIZE_MISMATCH'});
+          prefixLimit:selected?BINARY_HEADER_LIMIT:0,missingCode:'BUSINESS_PACKAGE_ARTIFACT_MISSING',sizeCode:'BUSINESS_PACKAGE_ARTIFACT_SIZE_MISMATCH'});
         if(evidence.sha256!==file.sha256)fail('BUSINESS_PACKAGE_ARTIFACT_HASH_MISMATCH');
+        if(selected)binaryPrefix=evidence.buffer;
         bytes+=evidence.bytes;
       }
-      checks.files='PASS';verifiedFileCount=manifest.files.length;verifiedBytes=bytes;
+      checks.files='PASS';
+      // Only classify bytes collected from the same descriptor during hashing,
+      // after the complete inventory and every artifact hash have passed.
+      if(inspectBinary){
+        stage='binaryHeader';
+        const header=inspectBinaryHeader(binaryPrefix,{platform:expected.platform,arch:expected.arch});
+        observedBinary=header.observed;
+        if(header.status!=='PASS')fail(header.code);
+        checks.binaryHeader='PASS';
+      }
+      verifiedFileCount=manifest.files.length;verifiedBytes=bytes;
       return result('PASS','BUSINESS_PACKAGE_PREFLIGHT_PASSED');
     }catch(error){
       if(stage!==null)checks[stage]='FAIL';

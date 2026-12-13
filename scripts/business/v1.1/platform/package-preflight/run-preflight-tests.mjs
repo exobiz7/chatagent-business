@@ -29,7 +29,7 @@ try{
     platform,nodePlatform:process.platform,arch,node:process.version,
     nativePackageExecution:false,installationAllowed:false,ready:false,
     productRuntimeReady:false,physicalDeviceValidation:false}));
-  const result=spawnSync(process.execPath,['--test',join(here,'package-preflight.test.mjs')],{
+  const result=spawnSync(process.execPath,['--test',join(here,'package-preflight.test.mjs'),join(here,'binary-preflight.test.mjs')],{
     shell:false,windowsHide:true,cwd:here,stdio:'inherit',env:childEnvironment(),timeout:180000});
   if(result.error||result.status!==0)fail('BUSINESS_PACKAGE_PREFLIGHT_TEST_COMMAND_FAILED');
 }catch(error){

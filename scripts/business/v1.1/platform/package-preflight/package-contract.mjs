@@ -20,7 +20,7 @@ function target({product,version,platform,arch}){
   return product==='chatagent-business'&&typeof version==='string'&&VERSION.test(version)&&
     PLATFORMS.has(platform)&&ARCHITECTURES.has(arch);
 }
-function basename(value){
+export function isPackageArtifactName(value){
   return typeof value==='string'&&value.length>0&&value.length<=PACKAGE_LIMITS.fileNameChars&&
     !/[^\x20-\x7e]/.test(value)&&!/[<>:"/\\|?*]/.test(value)&&!/[. ]$/.test(value)&&
     !DEVICE.test(value)&&value.toLowerCase()!=='manifest.json';
@@ -39,7 +39,7 @@ export function validatePackageManifest(value){
   for(const file of files){
     if(!record(file)||!ownFields(file,['path','bytes','sha256']))manifestInvalid();
     const {path,bytes,sha256}=file;
-    if(!basename(path)||!Number.isSafeInteger(bytes)||bytes<0||bytes>PACKAGE_LIMITS.fileBytes||
+    if(!isPackageArtifactName(path)||!Number.isSafeInteger(bytes)||bytes<0||bytes>PACKAGE_LIMITS.fileBytes||
       typeof sha256!=='string'||!SHA.test(sha256))manifestInvalid();
     const pathKey=path.toLowerCase();
     if(paths.has(pathKey))manifestInvalid();
