@@ -4,7 +4,7 @@ import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/st
 import {ListToolsRequestSchema} from '@modelcontextprotocol/sdk/types.js';
 import {essentialsTools,essentialsWireTools} from './tool-catalog.mjs';
 import {createEssentialsDispatcher,safeToolFailure} from './dispatch.mjs';
-import {createRuntimeHealth,ESSENTIALS_RUNTIME_VERSION} from '../runtime/runtime-health.mjs';
+import {createRuntimeHealth,describeUnconfiguredLocalRuntime,ESSENTIALS_RUNTIME_VERSION} from '../runtime/runtime-health.mjs';
 
 export const ESSENTIALS_HTTP_LIMITS=Object.freeze({
   bodyBytes:2*1024*1024,toolInputElements:4096,jsonDepth:32,
@@ -140,10 +140,7 @@ export function createEssentialsMcpServer({
   const challenge=`Bearer resource_metadata="${metadataUrl}"`;
   const limits=ESSENTIALS_HTTP_LIMITS;
   let inFlight=0,listening=false,starting=false,bound=false,closed=false;
-  const readiness=()=>localRuntime?.getReadiness()??{
-    ready:false,state:'LOCAL_RUNTIME_NOT_CONFIGURED',
-    capabilities:{mapping:false,files:false,isolatedProcesses:false}
-  };
+  const readiness=()=>localRuntime?.getReadiness()??describeUnconfiguredLocalRuntime();
   const server=http.createServer({maxHeaderSize:24576,requestTimeout:15000,headersTimeout:12000},async(req,res)=>{
     const address=server.address();
     const hosts=new Set([resourceUrl.host,`127.0.0.1:${address?.port}`,`localhost:${address?.port}`]);

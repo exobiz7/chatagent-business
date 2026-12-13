@@ -1,3 +1,5 @@
+import {getRuntimePlatform} from '../platform/runtime-platform.mjs';
+
 // Shared loopback health contract. Matching a configured instance is a readiness
 // check, not authentication of a remote device or authorization to execute work.
 export const RUNTIME_HEALTH_PRODUCT='ChatAgent Business';
@@ -7,6 +9,24 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VERSION=/^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?(?:\+[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$/;
 const MAX_BODY_BYTES=8192;
 const notReady=status=>({ready:false,status});
+
+// Read-only status for a common-server-only process. Host metadata describes
+// this server, never the calling member's or a remote node's device.
+// Configuration/metadata does not establish an installed native adapter.
+export function describeUnconfiguredLocalRuntime(options){
+  let hostPlatform=null,hostArch=null,nativeAdapterStatus;
+  try{
+    const {platform,arch}=getRuntimePlatform(options);
+    hostPlatform=platform;hostArch=arch;
+    nativeAdapterStatus=platform==='macos'?'LOCAL_RUNTIME_NOT_CONFIGURED':'BUSINESS_NATIVE_ADAPTER_UNAVAILABLE';
+  }catch(error){
+    if(!['BUSINESS_RUNTIME_PLATFORM_UNSUPPORTED','BUSINESS_RUNTIME_ARCH_UNSUPPORTED'].includes(error?.message))throw error;
+    nativeAdapterStatus=error.message;
+  }
+  return Object.freeze({ready:false,state:'LOCAL_RUNTIME_NOT_CONFIGURED',
+    hostPlatform,hostArch,nativeAdapterStatus,productRuntimeReady:false,
+    capabilities:Object.freeze({mapping:false,files:false,isolatedProcesses:false})});
+}
 
 export function assertRuntimeHealthIdentity({version,instanceId}={}){
   if(typeof version!=='string'||version.length>80||!VERSION.test(version)||
