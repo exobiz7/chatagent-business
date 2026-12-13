@@ -1,5 +1,5 @@
 // Independent assembly seam for the optional local read provider.
-// This module is deliberately not imported by the live application/server.
+// The application assembles this dormant component; the server does not own it yet.
 // No config file, identity state, helper or network is opened here.
 import {isAbsolute} from 'node:path';
 import {createReadOnlyRuntimeBridge} from '../platform/file-read/runtime-read-bridge.mjs';

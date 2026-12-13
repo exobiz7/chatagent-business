@@ -12,6 +12,7 @@ import {createEssentialsControlPlane} from './control-plane.mjs';
 import {createEssentialsTokenVerifier} from './oauth-auth.mjs';
 import {createEssentialsLocalRuntime} from './local-runtime.mjs';
 import {createEssentialsMcpServer} from './mcp-server.mjs';
+import {parseOptionalReadProviderConfig,assembleOptionalReadProvider} from './optional-read-assembly.mjs';
 
 const path=z.string().min(1).max(4096).refine(isAbsolute);
 const sha=z.string().regex(/^[a-f0-9]{64}$/);
@@ -31,6 +32,9 @@ const schema=z.strictObject({
     nodeIdentityPath:path,mappingStateDir:path,auditStateDir:path,bindingStateDir:path,
     workspaceRoots:z.array(z.strictObject({workspaceRootId:slug,path,label:z.string().max(128).optional()})).min(1).max(32),
     nativeConfig,
+    readProvider:z.strictObject({binary:path,expectedBinarySha256:sha}).refine(value=>{
+      try{parseOptionalReadProviderConfig(value);return true;}catch{return false;}
+    }).optional(),
     exec:z.strictObject({dockerBinary:path,dockerSha256:sha,imageRef:z.string().min(1).max(512),
       imageId:z.string().regex(/^sha256:[a-f0-9]{64}$/)}).optional()
   }).optional()
@@ -60,15 +64,12 @@ export function loadEssentialsConfig(filename){
   }finally{if(fd!==undefined)closeSync(fd);}
 }
 
-export function createEssentialsApplication(value){
+// The actual application's shared local assembly path, callable independently
+// of auth/control-plane/server construction for bounded DEV verification.
+// All legacy macOS constructors and their initialization flags are preserved.
+export function assembleEssentialsApplicationRuntime(value){
   const config=parseEssentialsConfig(value);
   if(typeof process.getuid==='function'&&process.getuid()===0)throw Error('BUSINESS_USER_SESSION_REQUIRED');
-  const supabaseUrl=config.supabaseUrl.replace(/\/$/,''),issuer=supabaseUrl+'/auth/v1';
-  const authConfig={supabaseUrl,publishableKey:config.publishableKey,issuer,
-    resource:config.resource,clientIds:config.clientIds};
-  const controlPlane=createEssentialsControlPlane(authConfig);
-  const verifier=createEssentialsTokenVerifier({...authConfig,resolveActiveSession:controlPlane.resolveActiveSession});
-  let localRuntime=null;
   if(config.localRuntime){
     // Keep the proven native boundary closed until each other OS adapter lands.
     // The common MCP/auth/continuity service itself is portable.
@@ -82,11 +83,28 @@ export function createEssentialsApplication(value){
     // Separate ownership from legacy fixtures and every other configured endpoint.
     const ownerId=createHash('sha256').update(JSON.stringify(['essentials',nodeIdentity.nodeId,
       config.instanceId,config.port])).digest('hex').slice(0,24);
-    localRuntime=createEssentialsLocalRuntime({nodeIdentity,workspaceRegistry,audit,bindings,nativeConfig:local.nativeConfig,
+    const localRuntime=createEssentialsLocalRuntime({nodeIdentity,workspaceRegistry,audit,bindings,nativeConfig:local.nativeConfig,
       ...(local.exec?{execManagerFactory:registry=>new BusinessExecManager(registry,{
         ...local.exec,ownerId,instanceId:config.instanceId
       })}:{})});
+    return assembleOptionalReadProvider({localRuntime,readProviderConfig:local.readProvider,
+      nodeIdentity,workspaceRegistry});
   }
+  return assembleOptionalReadProvider();
+}
+
+export function createEssentialsApplication(value){
+  const config=parseEssentialsConfig(value);
+  if(typeof process.getuid==='function'&&process.getuid()===0)throw Error('BUSINESS_USER_SESSION_REQUIRED');
+  const supabaseUrl=config.supabaseUrl.replace(/\/$/,''),issuer=supabaseUrl+'/auth/v1';
+  const authConfig={supabaseUrl,publishableKey:config.publishableKey,issuer,
+    resource:config.resource,clientIds:config.clientIds};
+  const controlPlane=createEssentialsControlPlane(authConfig);
+  const verifier=createEssentialsTokenVerifier({...authConfig,resolveActiveSession:controlPlane.resolveActiveSession});
+  const assembly=assembleEssentialsApplicationRuntime(config);
+  // The provider is assembled but not routed/initialized by the server yet.
+  // Do not silently accept an enabled configuration into a running product.
+  if(assembly.readProvider!==null)throw Error('BUSINESS_OPTIONAL_READ_PROVIDER_NOT_ACTIVATED');
   return createEssentialsMcpServer({issuer,resource:config.resource,instanceId:config.instanceId,
-    verifier,controlPlane,localRuntime,port:config.port,allowedOrigins:config.allowedOrigins});
+    verifier,controlPlane,localRuntime:assembly.localRuntime,port:config.port,allowedOrigins:config.allowedOrigins});
 }

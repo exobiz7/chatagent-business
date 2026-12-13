@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "scope": "VERIFIED_APPLICATION_ASSEMBLY_CHECKPOINT_ONLY",
+  "baselineCommit": "cdc4cfc1f87a9f7d7fc275a5c6a0e5ad6fce5ca1",
+  "baselineTree": "c23f4823465da35e2b48efdcb98d551ee862cbdc",
+  "branch": "work/business-essentials-recovery-20261213",
+  "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+  "patchSha256": "c57b981ff079157d34361bf26a2830adc8a4c690dd2ca849b4dfadb80c72fc2e",
+  "originalTestReceiptSha256": "ecea3400b06e957e246a5be041a907d55ead34cc618a2dc6729439ec3939c8aa",
+  "sourceSha256": {
+    "scripts/business/v1.1/essentials/application.mjs": "5e5e7ad7dad32f06dfad0d5034c846b94d50db54b05995ccf7ee0b41c3ae7748",
+    "scripts/business/v1.1/essentials/optional-read-assembly.mjs": "0137b5a27822a8f52c36cde80167cb842201da8c199e3a4ed08a939f7868e840",
+    "scripts/business/v1.1/essentials/application-optional-read.fixture.test.mjs": "d6f01127f53907dc0f170a0eff35574b974b8d36762c937f6ec0f1c97a59b73f"
+  },
+  "supportingReceiptSha256": {
+    "acquisition.json": "619d79cfc4bbcced7e8cb1ed77d08492b1cd8d58cdff53c2dcb9dd1a561d5f9f",
+    "archive-file-manifest.json": "356fdd0664e48e9048f7c718ae3d7335fef103cd5bd199288dc9eea32bf29bb6",
+    "install-receipt.json": "2d02c456682e32f79d68ba8f60b6095fef83732ef21209c198fcc90dede32234",
+    "install-receipt-corrected.json": "3e151667b47c986269e2236bee9078eb7ec1a74fd357d8d1f79a0bce6a77eac2",
+    "installed-byte-verification.json": "2338922d1ae43e4ed239cc6514a25e2c4a3039ef116d93d4e23514faf1ea81af",
+    "final-preservation.json": "8b7b819b9166d25de9f00984928e2403d54978e47982140ec096bd8b5a1087b8"
+  },
+  "priorIsolatedTest": {
+    "schemaVersion": 1,
+    "baselineCommit": "cdc4cfc1f87a9f7d7fc275a5c6a0e5ad6fce5ca1",
+    "baselineTree": "c23f4823465da35e2b48efdcb98d551ee862cbdc",
+    "lockSha256": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+    "testFile": "scripts/business/v1.1/essentials/application-optional-read.fixture.test.mjs",
+    "sourceSha256": {
+      "scripts/business/v1.1/essentials/application.mjs": "5e5e7ad7dad32f06dfad0d5034c846b94d50db54b05995ccf7ee0b41c3ae7748",
+      "scripts/business/v1.1/essentials/optional-read-assembly.mjs": "0137b5a27822a8f52c36cde80167cb842201da8c199e3a4ed08a939f7868e840",
+      "scripts/business/v1.1/essentials/application-optional-read.fixture.test.mjs": "d6f01127f53907dc0f170a0eff35574b974b8d36762c937f6ec0f1c97a59b73f"
+    },
+    "execution": {
+      "node": "v24.21.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "attempts": 1,
+      "receipt": {
+        "processId": "a63024b4-b130-4442-90ef-2f3cd4bcf570",
+        "state": "EXITED",
+        "startedAt": 1797147238476,
+        "endedAt": 1797147238620,
+        "exitCode": 0,
+        "signal": null,
+        "bytesCaptured": 345,
+        "truncated": false
+      },
+      "output": "[stdout] ✔ actual application: absent optional setting preserves legacy runtime and adds no provider (6.571916ms)\n[stdout] ✔ actual application: one explicit synthetic setting adds exactly one dormant read provider (2.74575ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 91.057625\n",
+      "flags": [
+        "--permission",
+        "--allow-fs-read=<isolated-checkout>",
+        "--allow-fs-read=<owned-tmp>",
+        "--allow-fs-write=<owned-tmp>",
+        "--test-isolation=none",
+        "--test"
+      ]
+    },
+    "summary": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "cases": [
+      {
+        "setting": "ABSENT",
+        "actualConfigParsed": true,
+        "actualLegacyRuntimeAssembled": true,
+        "legacySessionSurfacePreserved": true,
+        "providerCount": 0,
+        "actualAuthorityCalls": 0,
+        "legacyInitialized": false
+      },
+      {
+        "setting": "SYNTHETIC_EXPLICIT",
+        "actualConfigParsed": true,
+        "actualLegacyRuntimeAssembled": true,
+        "legacySessionSurfacePreserved": true,
+        "providerCount": 1,
+        "providerState": "CONFIGURED",
+        "providerLifecycle": "NEW",
+        "providerReadAvailable": false,
+        "providerWriteAvailable": false,
+        "actualAuthorityCalls": 0,
+        "legacyInitialized": false
+      }
+    ],
+    "productRuntimeReady": false,
+    "actualApplicationFactoryExecuted": false,
+    "actualDispatcherExecuted": false,
+    "actualAuthenticationExecuted": false,
+    "serverListening": false,
+    "nativeHelperExecuted": false,
+    "oldSuitesExecuted": 0,
+    "scope": "ISOLATED_CHECKOUT_ONLY",
+    "limitations": [
+      "The actual config parser and the shared local assembly function used by the application were executed. The top-level createEssentialsApplication and server were not invoked.",
+      "An explicit optional-read configuration is intentionally blocked from live startup until server lifecycle/routing is implemented; this guard is statically inspected, not executed.",
+      "Synthetic dummy local state and keys only, no production identity or device.",
+      "Node process permission flags constrain filesystem access and do not allow child processes; no claim of an OS sandbox or syscall/network tracing.",
+      "No malformed-input or other historical test suites were executed."
+    ]
+  },
+  "dependencyEvidence": {
+    "status": "INSTALLED_BYTES_VERIFIED",
+    "archives": 115,
+    "cacheHits": 112,
+    "officialLockedDownloads": [
+      {
+        "key": "node_modules/hono",
+        "url": "https://registry.npmjs.org/hono/-/hono-4.13.26.tgz",
+        "integrity": "sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ=="
+      },
+      {
+        "key": "node_modules/jose",
+        "url": "https://registry.npmjs.org/jose/-/jose-6.3.1.tgz",
+        "integrity": "sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg=="
+      },
+      {
+        "key": "node_modules/qs",
+        "url": "https://registry.npmjs.org/qs/-/qs-6.17.2.tgz",
+        "integrity": "sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw=="
+      }
+    ],
+    "installedPackages": 117,
+    "verifiedFiles": 4359,
+    "verifiedBytes": 25981817,
+    "installedManifestSha256": "fd0088cd5606162598857f21fcf4d86161c4b9a0c37b91e8a20055c2f3c90487",
+    "generatedLockSha256": "f8e4de36dd7ec1a06a7bcc97cafdbbd71383497638b95f45a7b47f193b6d6b30",
+    "missingPackageFiles": 0,
+    "extraPackageFiles": 0,
+    "topLevelVersions": {
+      "@modelcontextprotocol/sdk": "1.32.2",
+      "@supabase/supabase-js": "2.117.2",
+      "jose": "6.3.1",
+      "pg": "8.23.1",
+      "zod": "4.6.7"
+    },
+    "installationMode": "OFFLINE",
+    "lockBefore": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+    "lockAfter": "544a5732b8524d6f373f1e4b85c1682085115e0691a87a57c9523374ecfbcbfa",
+    "initialConfigFailure": "DUPLICATE_EMPTY_CONFIG_BEFORE_RESOLUTION",
+    "correctedInstallExitCode": 0,
+    "priorPostTestPreservation": "PASS_ISOLATED_APPLICATION_ASSEMBLY_ONLY",
+    "priorPostTestVerifiedFiles": 4359,
+    "priorPostTestVerifiedArchives": 115
+  },
+  "checkpointReview": {
+    "patchRegeneratedExactly": true,
+    "patchApplyCheck": true,
+    "appliedSourceMatchesTestReceipt": true,
+    "liveProcessReceiptAndOutputMatch": true,
+    "existingSchemaExceptOptionalFieldIdentical": true,
+    "configLoaderIdentical": true,
+    "legacyConstructorsIdentical": true,
+    "authConstructionIdentical": true,
+    "serverArgumentsPreservedExceptRuntimeReference": true,
+    "protectedModulesUnchanged": [
+      "local-runtime.mjs",
+      "mcp-server.mjs",
+      "dispatch.mjs",
+      "oauth-auth.mjs",
+      "control-plane.mjs"
+    ],
+    "assemblyExistingModuleCommentOnly": true,
+    "startGuard": "BUSINESS_OPTIONAL_READ_PROVIDER_NOT_ACTIVATED",
+    "startGuardVerification": "STATIC_PRESENT_NOT_EXECUTED",
+    "actualStartupRegression": "NOT_EXECUTED",
+    "newTestsExecuted": 0,
+    "newInstallsPerformed": 0,
+    "dependencyBytesReverification": "NOT_REPEATED_PRIOR_RECEIPTS_BOUND",
+    "originalPatchRetained": true,
+    "productRuntimeReady": false,
+    "actualAuthOrRequestsExecuted": false,
+    "providerActivated": false,
+    "scopeNote": "The prior two fixtures exercised the actual parser and shared assembly function only. Existing configuration is preserved by static comparison except for the optional readProvider field; the startup function is refactored and parses twice. No end-to-end startup proof or guard execution is claimed."
+  }
+}
