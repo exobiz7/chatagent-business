@@ -3,6 +3,8 @@ import test from 'node:test';
 import {existsSync,lstatSync,mkdtempSync,mkdirSync,readFileSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {setupEssentialsLocalState} from './setup-local-state.mjs';
 import {loadRuntimeNodeIdentity} from '../control/runtime-node-identity.mjs';
 import {LocalWorkspaceRegistry} from '../runtime/local-workspace-registry.mjs';
@@ -38,4 +40,28 @@ test('explicit setup provisions private first-run state usable by existing runti
   const original=readFileSync(local.nodeIdentityPath);
   assert.throws(()=>setupEssentialsLocalState(local,{nodeName:'different-name'}),/BUSINESS_LOCAL_SETUP_ALREADY_EXISTS/);
   assert.deepEqual(readFileSync(local.nodeIdentityPath),original);
+});
+
+test('Windows setup blocks unverified user-private state before config or writes',()=>{
+  const entry=new URL('../business-v11-server.mjs',import.meta.url);
+  const root=fileURLToPath(new URL('../../../../',import.meta.url));
+  const env=process.platform==='win32'?{SystemRoot:process.env.SystemRoot??'C:\\Windows'}:{};
+  // Synthetic platform discriminator only in this disposable test process.
+  // No native Windows API, config, credential, directory lookup or write.
+  const script="Object.defineProperty(process,'platform',{value:'win32'});"+
+    "process.argv=[process.execPath,'synthetic-entry','setup','Synthetic Windows'];"+
+    "await import("+JSON.stringify(entry.href)+");";
+  const r=spawnSync(process.execPath,['--permission','--allow-fs-read='+root,
+    '--input-type=module','-e',script],{env,encoding:'utf8',timeout:5000});
+  assert.ifError(r.error);assert.equal(r.status,1,r.stderr);
+  assert.equal(r.stdout,'');
+  const result=JSON.parse(r.stderr);
+  assert.equal(result.event,'business_essentials_setup_failed');
+  assert.equal(result.error,'BUSINESS_WINDOWS_STATE_OWNERSHIP_UNVERIFIED');
+  assert.equal(result.state,'UNSUPPORTED');
+  assert.equal(result.stateInitialized,false);assert.equal(result.productStateWrites,false);
+  for(const key of ['ready','productRuntimeReady','userFileWrites','credentials','remoteDevices'])
+    assert.equal(result[key],false);
+  assert.match(result.nextAction,/ownership and access restrictions are not verified/);
+  assert.ok(!r.stderr.includes('Synthetic Windows'));
 });

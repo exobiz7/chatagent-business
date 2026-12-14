@@ -26,6 +26,17 @@ try{
     if(args.length!==1)throw Error('BUSINESS_LOCAL_STATUS_ARGUMENTS_INVALID');
     console.log(JSON.stringify({event:'business_essentials_local_status',
       ...describeLocalStartupStatus({configurationProvided:!!process.env.BUSINESS_ESSENTIALS_CONFIG})}));
+  }else if(setup&&process.platform==='win32'){
+    if(args.length!==2)throw Error('BUSINESS_LOCAL_SETUP_ARGUMENTS_INVALID');
+    // The existing Windows store is a non-sensitive fixture contract. The
+    // Known Folder probe supplies a path, not owner SID/DACL evidence. Until a
+    // trusted native storage boundary exists, never configure or write it.
+    const {createProductLocalStateStore}=await import('./platform/user-state/local-state-store.mjs');
+    const state=createProductLocalStateStore({support:'UNSUPPORTED'}).getCapabilities();
+    console.error(JSON.stringify({event:'business_essentials_setup_failed',
+      error:'BUSINESS_WINDOWS_STATE_OWNERSHIP_UNVERIFIED',...state,stateInitialized:false,
+      nextAction:'Windows user-private storage ownership and access restrictions are not verified. Setup is blocked; do not change OS permissions or bypass this boundary.'}));
+    process.exitCode=1;
   }else{
     if(!process.env.BUSINESS_ESSENTIALS_CONFIG)throw Error('BUSINESS_ESSENTIALS_CONFIG_INVALID');
     const {createEssentialsApplication,loadEssentialsConfig,manageEssentialsNode}=await import('./essentials/application.mjs');

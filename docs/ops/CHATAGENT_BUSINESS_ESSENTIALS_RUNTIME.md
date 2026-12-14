@@ -125,6 +125,19 @@ execution contract. UID and GID must both be positive. The product does not
 install Docker or change the user's Docker/OS privileges. Missing or failed exec
 configuration yields unavailable process tools and overall `ready:false`.
 
+### Windows first-run setup boundary
+
+The same setup command on Windows is blocked before loading configuration or
+starting the application. The existing product settings store is explicitly
+UNSUPPORTED in this product path: the Known Folder lookup is location metadata,
+not proof of current-user ownership or DACL restrictions. The command returns
+BUSINESS_WINDOWS_STATE_OWNERSHIP_UNVERIFIED, stateInitialized:false and
+productStateWrites:false. No paths, credentials or node identity are loaded;
+no directories or records are created. Do not change OS permissions to bypass
+this boundary. A trusted native owner/DACL and namespace-safe storage adapter
+is required before enabling Windows initialization. The independent synthetic
+settings store remains unchanged. macOS and Linux setup behavior is unchanged.
+
 ### Explicit first-run setup (macOS)
 
 With the same public config and an existing approved workspace root, set the
