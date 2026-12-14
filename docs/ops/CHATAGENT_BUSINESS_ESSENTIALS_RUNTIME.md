@@ -22,6 +22,26 @@ Windows/Linux local effect adapter fails with
 `BUSINESS_NATIVE_ADAPTER_UNAVAILABLE`. Running only the common server does not
 make a computer available as an installed execution node.
 
+### Offline first-run status
+
+Before preparing a public configuration or installing native prerequisites, run:
+
+```sh
+npm run --silent start:business:essentials -- local-status
+```
+
+This command uses the existing package entrypoint without loading the server
+application, configuration file, authentication or native helpers. It reports
+only host OS/architecture, whether the configuration variable is present (not
+validated), the current native adapter boundary and a fixed next action. An
+ordinary startup without valid configuration also points to this command when
+the existing config validation rejects it. This is not an installation integrity
+check, registration status or online probe. macOS bootstrap prerequisites remain
+unchecked; Windows/Linux local native setup remains unavailable. No configuration
+contents or paths are printed. Both readiness flags remain false. Actual
+Windows/Linux execution and full installed package acceptance are not established
+by synthetic metadata tests.
+
 ## Required public configuration
 
 | Key | Required value |

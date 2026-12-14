@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-import {createEssentialsApplication,loadEssentialsConfig,manageEssentialsNode} from './essentials/application.mjs';
+import {describeLocalStartupStatus} from './essentials/local-startup-status.mjs';
 import {ESSENTIALS_RUNTIME_VERSION} from './runtime/runtime-health.mjs';
-import {setupEssentialsLocalState} from './essentials/setup-local-state.mjs';
 import {describeNodeCommandFailure} from './essentials/node-command-guidance.mjs';
 
 async function readAccessToken(){
@@ -20,36 +19,47 @@ async function readAccessToken(){
   }finally{clearTimeout(timeout);}
 }
 
-const args=process.argv.slice(2),setup=args[0]==='setup',nodeCommand=['enroll','node-status'].includes(args[0]);
+const args=process.argv.slice(2),setup=args[0]==='setup',nodeCommand=['enroll','node-status'].includes(args[0]),localStatus=args[0]==='local-status';
 let app;
 try{
-  const config=loadEssentialsConfig(process.env.BUSINESS_ESSENTIALS_CONFIG);
-  if(setup){
-    if(args.length!==2)throw Error('BUSINESS_LOCAL_SETUP_ARGUMENTS_INVALID');
-    const result=setupEssentialsLocalState(config.localRuntime,{nodeName:args[1]});
-    console.log(JSON.stringify({event:'business_essentials_setup_complete',...result}));
-  }else if(nodeCommand){
-    if(args.length!==(args[0]==='enroll'?3:2))throw Error('BUSINESS_NODE_COMMAND_ARGUMENTS_INVALID');
-    const result=await manageEssentialsNode(config,{command:args[0],organizationSlug:args[1],operationId:args[2],accessToken:await readAccessToken()});
-    console.log(JSON.stringify({event:'business_essentials_'+(args[0]==='enroll'?'enroll_complete':'node_status'),...result}));
+  if(localStatus){
+    if(args.length!==1)throw Error('BUSINESS_LOCAL_STATUS_ARGUMENTS_INVALID');
+    console.log(JSON.stringify({event:'business_essentials_local_status',
+      ...describeLocalStartupStatus({configurationProvided:!!process.env.BUSINESS_ESSENTIALS_CONFIG})}));
   }else{
-    if(args.length)throw Error('BUSINESS_STARTUP_ARGUMENTS_INVALID');
-    app=createEssentialsApplication(config);
-    const address=await app.listen();
-    console.log(JSON.stringify({event:'business_essentials_listening',version:ESSENTIALS_RUNTIME_VERSION,
-      address:address.address,port:address.port,instanceId:config.instanceId}));
-    let stopping=false;
-    const stop=async()=>{
-      if(stopping)return;stopping=true;
-      try{await app.close();}catch{process.exitCode=1;}
-    };
-    process.once('SIGINT',stop);process.once('SIGTERM',stop);
+    if(!process.env.BUSINESS_ESSENTIALS_CONFIG)throw Error('BUSINESS_ESSENTIALS_CONFIG_INVALID');
+    const {createEssentialsApplication,loadEssentialsConfig,manageEssentialsNode}=await import('./essentials/application.mjs');
+    const config=loadEssentialsConfig(process.env.BUSINESS_ESSENTIALS_CONFIG);
+    if(setup){
+      const {setupEssentialsLocalState}=await import('./essentials/setup-local-state.mjs');
+      if(args.length!==2)throw Error('BUSINESS_LOCAL_SETUP_ARGUMENTS_INVALID');
+      const result=setupEssentialsLocalState(config.localRuntime,{nodeName:args[1]});
+      console.log(JSON.stringify({event:'business_essentials_setup_complete',...result}));
+    }else if(nodeCommand){
+      if(args.length!==(args[0]==='enroll'?3:2))throw Error('BUSINESS_NODE_COMMAND_ARGUMENTS_INVALID');
+      const result=await manageEssentialsNode(config,{command:args[0],organizationSlug:args[1],operationId:args[2],accessToken:await readAccessToken()});
+      console.log(JSON.stringify({event:'business_essentials_'+(args[0]==='enroll'?'enroll_complete':'node_status'),...result}));
+    }else{
+      if(args.length)throw Error('BUSINESS_STARTUP_ARGUMENTS_INVALID');
+      app=createEssentialsApplication(config);
+      const address=await app.listen();
+      console.log(JSON.stringify({event:'business_essentials_listening',version:ESSENTIALS_RUNTIME_VERSION,
+        address:address.address,port:address.port,instanceId:config.instanceId}));
+      let stopping=false;
+      const stop=async()=>{
+        if(stopping)return;stopping=true;
+        try{await app.close();}catch{process.exitCode=1;}
+      };
+      process.once('SIGINT',stop);process.once('SIGTERM',stop);
+    }
   }
 }catch(error){
   const raw=String(error?.message??'');
-  console.error(JSON.stringify({event:setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
+  console.error(JSON.stringify({event:localStatus?'business_essentials_local_status_failed':setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
     error:/^[A-Z][A-Z0-9_]{3,80}$/.test(raw)?raw:'BUSINESS_STARTUP_FAILED',
     ...(nodeCommand?describeNodeCommandFailure(args[0],raw):{}),
+    ...(!localStatus&&!nodeCommand&&['BUSINESS_ESSENTIALS_CONFIG_INVALID','BUSINESS_ESSENTIALS_CONFIG_UNSAFE'].includes(raw)?{
+      nextCommand:'npm run --silent start:business:essentials -- local-status',productRuntimeReady:false}:{}),
     ...(args[0]==='enroll'&&['BUSINESS_NODE_ENROLLMENT_UNCERTAIN','BUSINESS_NODE_ENROLLMENT_STATUS_UNCONFIRMED'].includes(raw)&&
       /^[a-z0-9][a-z0-9._-]{0,63}$/.test(args[1]??'')?{
         nextCommand:'npm run --silent start:business:essentials -- node-status '+args[1],
