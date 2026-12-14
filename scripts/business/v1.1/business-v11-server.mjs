@@ -53,7 +53,12 @@ try{
       const {setupEssentialsLocalState}=await import('./essentials/setup-local-state.mjs');
       if(args.length!==2)throw Error('BUSINESS_LOCAL_SETUP_ARGUMENTS_INVALID');
       const result=setupEssentialsLocalState(config.localRuntime,{nodeName:args[1]});
-      console.log(JSON.stringify({event:'business_essentials_setup_complete',...result}));
+      console.log(JSON.stringify({event:'business_essentials_setup_complete',...result,
+        nextAction:'Use the same public configuration and the approved client for this resource. Request personal-node enrollment, then check administrator approval with node-status. Preserve the enrollment operation UUID; do not repeat setup.',
+        nextCommandTemplate:'npm run --silent start:business:essentials -- enroll <organization-slug> <operation-uuid>',
+        statusCommandTemplate:'npm run --silent start:business:essentials -- node-status <organization-slug>',
+        nextCommandInput:'Replace the placeholders with your authorized organization and an explicit operation UUID where required. Supply the current session through the existing approved-client stdin flow. Run commands explicitly.',
+        automaticEnrollment:false}));
     }else if(nodeCommand){
       if(args.length!==(args[0]==='enroll'?3:2))throw Error('BUSINESS_NODE_COMMAND_ARGUMENTS_INVALID');
       const result=await manageEssentialsNode(config,{command:args[0],organizationSlug:args[1],operationId:args[2],accessToken:await readAccessToken()});

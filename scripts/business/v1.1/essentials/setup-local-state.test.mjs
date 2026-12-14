@@ -123,3 +123,38 @@ test('Linux setup reports XDG metadata only and never authorizes writes',async()
   assert.equal(response.stateInitialized,false);assert.equal(response.productStateWrites,false);
   assert.equal(response.productRuntimeReady,false);assert.ok(!r.stderr.includes('Synthetic Linux'));
 });
+
+test('macOS setup success exposes the existing enrollment and approval status commands',
+  {skip:process.platform!=='darwin'},()=>{
+  const entry=new URL('../business-v11-server.mjs',import.meta.url);
+  const application=new URL('./application.mjs',import.meta.url);
+  const setupModule=new URL('./setup-local-state.mjs',import.meta.url);
+  const root=fileURLToPath(new URL('../../../../',import.meta.url));
+  const fixture={stateInitialized:true,nodeId:'91000000-0000-4000-8000-000000000101',
+    platform:'macos',enrollmentRequired:true,ready:false,productRuntimeReady:false};
+  const script=[
+    "import assert from 'node:assert/strict';import {mock} from 'node:test';",
+    "const config={localRuntime:Object.freeze({})},fixture="+JSON.stringify(fixture)+";",
+    "let loads=0,setups=0;const forbidden=()=>assert.fail('UNEXPECTED_EFFECT');",
+    "const loadEssentialsConfig=value=>{assert.equal(value,'synthetic-config');loads++;return config;};",
+    "const setupEssentialsLocalState=(value,options)=>{assert.equal(value,config.localRuntime);assert.deepEqual(options,{nodeName:'Synthetic Mac'});setups++;return fixture;};",
+    "mock.module("+JSON.stringify(application.href)+",{cache:true,exports:{loadEssentialsConfig,createEssentialsApplication:forbidden,manageEssentialsNode:forbidden}});",
+    "mock.module("+JSON.stringify(setupModule.href)+",{cache:true,exports:{setupEssentialsLocalState}});",
+    "assert.equal((await import("+JSON.stringify(application.href)+")).loadEssentialsConfig,loadEssentialsConfig);",
+    "assert.equal((await import("+JSON.stringify(setupModule.href)+")).setupEssentialsLocalState,setupEssentialsLocalState);",
+    "globalThis.fetch=forbidden;process.argv=[process.execPath,'synthetic-entry','setup','Synthetic Mac'];",
+    "await import("+JSON.stringify(entry.href)+");assert.equal(loads,1);assert.equal(setups,1);"
+  ].join('\n');
+  const run=spawnSync(process.execPath,['--permission','--allow-fs-read='+root,
+    '--experimental-test-module-mocks','--input-type=module','-e',script],
+    {env:{BUSINESS_ESSENTIALS_CONFIG:'synthetic-config'},encoding:'utf8',timeout:5000});
+  assert.ifError(run.error);assert.equal(run.status,0,run.stderr);
+  const response=JSON.parse(run.stdout);
+  assert.deepEqual(response,{event:'business_essentials_setup_complete',...fixture,
+    nextAction:'Use the same public configuration and the approved client for this resource. Request personal-node enrollment, then check administrator approval with node-status. Preserve the enrollment operation UUID; do not repeat setup.',
+    nextCommandTemplate:'npm run --silent start:business:essentials -- enroll <organization-slug> <operation-uuid>',
+    statusCommandTemplate:'npm run --silent start:business:essentials -- node-status <organization-slug>',
+    nextCommandInput:'Replace the placeholders with your authorized organization and an explicit operation UUID where required. Supply the current session through the existing approved-client stdin flow. Run commands explicitly.',
+    automaticEnrollment:false});
+  assert.ok(!run.stdout.includes('synthetic-config'));
+});
