@@ -65,3 +65,61 @@ test('Windows setup blocks unverified user-private state before config or writes
   assert.match(result.nextAction,/ownership and access restrictions are not verified/);
   assert.ok(!r.stderr.includes('Synthetic Windows'));
 });
+
+test('Linux setup reports XDG metadata only and never authorizes writes',async()=>{
+  const {inspectLinuxStateLayout}=await import('../platform/user-state/local-state-store.mjs');
+  const uid=1001,homeDirectory='/synthetic/home',base={homeDirectory,uid,environment:{}};
+  const roots=new Map([['/',0],['/synthetic',0],[homeDirectory,uid],
+    [homeDirectory+'/.config',uid],[homeDirectory+'/.local',uid],[homeDirectory+'/.local/state',uid],
+    [homeDirectory+'/.config/chatagent-business',uid],[homeDirectory+'/.local/state/chatagent-business',uid]]);
+  const seen=[];
+  const readMetadata=async path=>{
+    seen.push(path);if(!roots.has(path))return null;
+    return {directory:true,symbolicLink:false,canonical:path,uid:roots.get(path),
+      mode:path.endsWith('/chatagent-business')?0o700:0o755};
+  };
+  const check=async (overrides={})=>{
+    const value=await inspectLinuxStateLayout({...base,readMetadata,...overrides});
+    for(const key of ['stateInitialized','productStateWrites','ready','productRuntimeReady','credentials','remoteDevices'])
+      assert.equal(value[key],false);
+    assert.equal(value.state,'UNSUPPORTED');return value;
+  };
+  let value=await check();
+  assert.equal(value.settingsState,'POSIX_METADATA_MATCHED');assert.equal(value.persistentState,'POSIX_METADATA_MATCHED');
+  assert.ok(seen.every(path=>roots.has(path)));assert.ok(!JSON.stringify(value).includes(homeDirectory));
+  roots.delete(homeDirectory+'/.config/chatagent-business');
+  value=await check();assert.equal(value.settingsState,'PRODUCT_DIRECTORY_MISSING');
+  roots.set(homeDirectory+'/.config',2000);
+  value=await check();assert.equal(value.settingsState,'DIRECTORY_UNSAFE');
+  roots.set(homeDirectory+'/.config',uid);
+  value=await check({readMetadata:async path=>({...await readMetadata(path),mode:0o777})});
+  assert.equal(value.settingsState,'DIRECTORY_UNSAFE');
+  value=await check({readMetadata:async path=>{const m=await readMetadata(path);return path===homeDirectory?{...m,symbolicLink:true}:m;}});
+  assert.equal(value.settingsState,'DIRECTORY_UNSAFE');
+  value=await check({readMetadata:async()=>{throw Error('synthetic I/O unavailable');}});
+  assert.equal(value.settingsState,'METADATA_UNCONFIRMED');
+  const before=seen.length;
+  value=await check({environment:{XDG_CONFIG_HOME:'/outside/config'}});
+  assert.equal(value.settingsState,'LAYOUT_UNCONFIRMED');assert.equal(seen.length,before);
+  value=await check({uid:0});assert.equal(value.settingsState,'USER_CONTEXT_UNCONFIRMED');assert.equal(seen.length,before);
+
+  // Existing entrypoint with synthetic Linux/root discriminator. No actual
+  // user lookup or directory metadata read occurs in this child.
+  const entry=new URL('../business-v11-server.mjs',import.meta.url);
+  const root=fileURLToPath(new URL('../../../../',import.meta.url));
+  const env=process.platform==='win32'?{SystemRoot:process.env.SystemRoot??'C:\\Windows'}:{};
+  const script="Object.defineProperty(process,'platform',{value:'linux'});"+
+    "Object.defineProperty(process,'getuid',{value:()=>0});"+
+    "Object.defineProperty(process,'geteuid',{value:()=>0});"+
+    "process.argv=[process.execPath,'synthetic-entry','setup','Synthetic Linux'];"+
+    "await import("+JSON.stringify(entry.href)+");";
+  const r=spawnSync(process.execPath,['--permission','--allow-fs-read='+root,
+    '--input-type=module','-e',script],{env,encoding:'utf8',timeout:5000});
+  assert.ifError(r.error);assert.equal(r.status,1,r.stderr);assert.equal(r.stdout,'');
+  const response=JSON.parse(r.stderr);
+  assert.equal(response.error,'BUSINESS_LINUX_STATE_INITIALIZATION_UNVERIFIED');
+  assert.equal(response.settingsState,'USER_CONTEXT_UNCONFIRMED');
+  assert.equal(response.persistentState,'USER_CONTEXT_UNCONFIRMED');
+  assert.equal(response.stateInitialized,false);assert.equal(response.productStateWrites,false);
+  assert.equal(response.productRuntimeReady,false);assert.ok(!r.stderr.includes('Synthetic Linux'));
+});

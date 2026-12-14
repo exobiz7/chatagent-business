@@ -1,6 +1,8 @@
 import {promises as fs,constants as C} from 'node:fs';
 import {join,relative,sep,posix,win32} from 'node:path';
 import {randomUUID} from 'node:crypto';
+import {userInfo} from 'node:os';
+import {resolveProductStateLocations} from './state-locations.mjs';
 import {assertNodeLocalPathShape,getRuntimePlatform} from '../runtime-platform.mjs';
 import {STATE_LIMITS,STATE_RECORDS,validateStateRecord,parseStateBytes,encodeStateRecord} from './state-contract.mjs';
 
@@ -167,4 +169,65 @@ export function createProductLocalStateStore(config={}){
     saveSettings:(...args)=>operation('settings',true,args),
     readTaskState:(...args)=>operation('taskState',false,args),
     saveTaskState:(...args)=>operation('taskState',true,args)});
+}
+
+// Linux first-run diagnostic only; no configured store, record read or write.
+export async function inspectLinuxStateLayout({homeDirectory,environment,uid,readMetadata}={}){
+  const disabled=createProductLocalStateStore({support:'UNSUPPORTED'}).getCapabilities();
+  const result=(settingsState,persistentState)=>Object.freeze({...disabled,stateInitialized:false,settingsState,persistentState});
+  if(!Number.isSafeInteger(uid)||uid<=0||typeof readMetadata!=='function')
+    return result('USER_CONTEXT_UNCONFIRMED','USER_CONTEXT_UNCONFIRMED');
+  let layout;
+  try{
+    assertNodeLocalPathShape(homeDirectory,{platform:'linux'});
+    layout=checkedLocations(resolveProductStateLocations({platform:'linux',homeDirectory,environment}));
+    const inside=(child,parent)=>child.startsWith(parent+'/');
+    // Restrict the diagnostic to the current user's home and distinct product roots.
+    if(!inside(layout.configBase,homeDirectory)||!inside(layout.stateBase,homeDirectory)||
+      layout.settingsDirectory===layout.stateDirectory||
+      inside(layout.settingsDirectory,layout.stateDirectory)||inside(layout.stateDirectory,layout.settingsDirectory)||
+      inside(layout.configBase,layout.stateDirectory)||inside(layout.stateBase,layout.settingsDirectory))
+      throw Error('BUSINESS_LINUX_STATE_LAYOUT_UNCONFIRMED');
+  }catch{return result('LAYOUT_UNCONFIRMED','LAYOUT_UNCONFIRMED');}
+  async function inspect(base,target){
+    let current='/';
+    const paths=['/',...base.slice(1).split('/').map(part=>current=posix.join(current,part)),target];
+    for(const path of paths){
+      let meta;
+      try{meta=await readMetadata(path);}catch{return 'METADATA_UNCONFIRMED';}
+      if(meta===null)return path===target?'PRODUCT_DIRECTORY_MISSING':'BASE_UNAVAILABLE';
+      const product=path===target,privateBase=path===base||path===homeDirectory||product;
+      if(!meta||meta.directory!==true||meta.symbolicLink!==false||meta.canonical!==path||
+        !Number.isSafeInteger(meta.uid)||!Number.isSafeInteger(meta.mode)||meta.mode<0||
+        (privateBase?meta.uid!==uid:meta.uid!==uid&&meta.uid!==0)||
+        (product?(meta.mode&0o7777)!==0o700:(meta.mode&0o022)!==0))
+        return 'DIRECTORY_UNSAFE';
+    }
+    return 'POSIX_METADATA_MATCHED';
+  }
+  return result(await inspect(layout.configBase,layout.settingsDirectory),
+    await inspect(layout.stateBase,layout.stateDirectory));
+}
+
+export async function inspectLinuxSetupPrerequisites(){
+  const disabled=()=>Object.freeze({...createProductLocalStateStore({support:'UNSUPPORTED'}).getCapabilities(),
+    stateInitialized:false,settingsState:'USER_CONTEXT_UNCONFIRMED',persistentState:'USER_CONTEXT_UNCONFIRMED'});
+  if(process.platform!=='linux'||typeof process.getuid!=='function'||typeof process.geteuid!=='function')
+    return disabled();
+  const uid=process.getuid();
+  if(uid<=0||process.geteuid()!==uid)return disabled();
+  let user;
+  try{user=userInfo();}catch{return disabled();}
+  if(user.uid!==uid)return disabled();
+  // Only the documented XDG variables; no record reads or HOME guessing.
+  const environment={XDG_CONFIG_HOME:process.env.XDG_CONFIG_HOME,XDG_STATE_HOME:process.env.XDG_STATE_HOME};
+  return inspectLinuxStateLayout({homeDirectory:user.homedir,environment,uid,readMetadata:async path=>{
+    let before;
+    try{before=await fs.lstat(path);}catch(error){if(error.code==='ENOENT')return null;throw error;}
+    if(!before.isDirectory()||before.isSymbolicLink())return {directory:false};
+    const canonical=await fs.realpath(path),after=await fs.lstat(path);
+    if(identity(before)!==identity(after)||before.uid!==after.uid||before.mode!==after.mode)
+      throw Error('BUSINESS_PRODUCT_STATE_CHANGED');
+    return {directory:after.isDirectory(),symbolicLink:after.isSymbolicLink(),canonical,uid:after.uid,mode:after.mode};
+  }});
 }

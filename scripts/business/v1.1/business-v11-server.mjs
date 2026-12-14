@@ -37,6 +37,14 @@ try{
       error:'BUSINESS_WINDOWS_STATE_OWNERSHIP_UNVERIFIED',...state,stateInitialized:false,
       nextAction:'Windows user-private storage ownership and access restrictions are not verified. Setup is blocked; do not change OS permissions or bypass this boundary.'}));
     process.exitCode=1;
+  }else if(setup&&process.platform==='linux'){
+    if(args.length!==2)throw Error('BUSINESS_LOCAL_SETUP_ARGUMENTS_INVALID');
+    const {inspectLinuxSetupPrerequisites}=await import('./platform/user-state/local-state-store.mjs');
+    const state=await inspectLinuxSetupPrerequisites();
+    console.error(JSON.stringify({event:'business_essentials_setup_failed',
+      error:'BUSINESS_LINUX_STATE_INITIALIZATION_UNVERIFIED',...state,
+      nextAction:'Review the XDG directory diagnostic. Linux state creation remains blocked pending native storage boundary verification; do not change permissions or bypass the boundary.'}));
+    process.exitCode=1;
   }else{
     if(!process.env.BUSINESS_ESSENTIALS_CONFIG)throw Error('BUSINESS_ESSENTIALS_CONFIG_INVALID');
     const {createEssentialsApplication,loadEssentialsConfig,manageEssentialsNode}=await import('./essentials/application.mjs');

@@ -173,3 +173,26 @@ Official contracts: GetTokenInformation, CreateFileW,
 GetFinalPathNameByHandleW, GetVolumeInformationByHandleW, GetSecurityInfo,
 GetSecurityDescriptorDacl and GetAce (Microsoft Win32 documentation).
 Native Windows compilation and execution are unverified in this DEV slice.
+
+## Linux setup directory diagnostic
+
+The existing Essentials setup command on Linux now checks the local XDG
+configuration and persistent-state directory metadata before application or
+configuration loading. It reuses resolveProductStateLocations and the
+disabled product store capabilities. The account home is obtained from
+userInfo for a positive real UID equal to the effective UID. Only home-contained,
+non-overlapping XDG product locations are inspected in this narrow product
+path; the independent location resolver and store contract are unchanged.
+Existing ancestors must be canonical directories owned by root or the current
+user without group/other write bits; home and base must be current-user owned.
+Existing product roots must be current-user owned with mode 0700. Missing
+directories, unsafe metadata and lookup errors are reported without creation,
+record reads, raw paths or user identity output.
+
+POSIX_METADATA_MATCHED describes only the observed directory metadata.
+Filesystem/mount trust, extended/default ACLs, namespace stability, record
+permissions, XDG runtime location, actual native initialization and physical
+Linux acceptance are not attested. The setup command always exits 1 with
+BUSINESS_LINUX_STATE_INITIALIZATION_UNVERIFIED and both readiness and state
+write flags false. No configuration, permissions or existing data are repaired.
+The Windows and macOS product branches remain unchanged.
