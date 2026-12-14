@@ -10,6 +10,7 @@ import {BusinessLocalEffectAudit} from '../runtime/business-local-effect-audit.m
 import {BusinessIsolatedProcessRegistry} from '../runtime/business-isolated-process-registry.mjs';
 import {createEssentialsControlPlane} from './control-plane.mjs';
 import {createEssentialsTokenVerifier} from './oauth-auth.mjs';
+import {createEssentialsLocalAuthSession} from './local-auth-session.mjs';
 import {createEssentialsLocalRuntime} from './local-runtime.mjs';
 import {createEssentialsMcpServer} from './mcp-server.mjs';
 import {parseOptionalReadProviderConfig,assembleOptionalReadProvider} from './optional-read-assembly.mjs';
@@ -130,8 +131,8 @@ export async function manageEssentialsNode(value,{command,organizationSlug,opera
     resource:config.resource,clientIds:config.clientIds};
   const controlPlane=createEssentialsControlPlane(authConfig);
   const verifier=createEssentialsTokenVerifier({...authConfig,resolveActiveSession:controlPlane.resolveActiveSession});
-  const auth=await verifier.verifyAccessToken(accessToken);
-  const session=controlPlane.forSession(auth,accessToken);
+  const session=createEssentialsLocalAuthSession({verifier,controlPlane,accessToken});
   const input={nodeId:nodeIdentity.nodeId,nodeName:nodeIdentity.nodeName,organizationSlug};
-  return command==='enroll'?session.enrollPersonalNode({...input,operationId}):session.personalNodeStatus(input);
+  try{return await session.runNodeCommand(command,command==='enroll'?{...input,operationId}:input);}
+  finally{session.logout();}
 }

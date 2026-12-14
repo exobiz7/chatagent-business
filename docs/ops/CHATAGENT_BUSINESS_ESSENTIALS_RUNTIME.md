@@ -225,3 +225,16 @@ original operation UUID for any deliberate reconciliation. No automatic retry.
 Neither command starts a listener, establishes remote transport or activates
 the optional read provider. Both retain ready:false and productRuntimeReady:false.
 Actual OAuth issuance, remote transport and platform acceptance remain pending.
+
+### Local operator authentication session
+
+The enrollment/status entrypoint now uses an invocation-scoped local session.
+UNVERIFIED is not authority; VALID means last verified and not locally expired.
+Each operation still runs the exact-resource verifier and fresh backend session
+lookup before entering the existing node RPC. EXPIRED, INVALID and SIGNED_OUT
+cannot dispatch. Local logout drops the in-memory bearer and blocks a pending
+verification from entering the node command. The CLI clears the session in
+finally on success or failure. Logout cannot undo an already dispatched RPC.
+No cross-invocation credential storage, refresh, remote revocation or interactive
+login is implemented. The legacy password/refresh-token session is not accepted
+as an Essentials authority substitute. productRuntimeReady:false.
