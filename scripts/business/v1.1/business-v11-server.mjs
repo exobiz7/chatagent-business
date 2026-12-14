@@ -2,6 +2,7 @@
 import {createEssentialsApplication,loadEssentialsConfig,manageEssentialsNode} from './essentials/application.mjs';
 import {ESSENTIALS_RUNTIME_VERSION} from './runtime/runtime-health.mjs';
 import {setupEssentialsLocalState} from './essentials/setup-local-state.mjs';
+import {describeNodeCommandFailure} from './essentials/node-command-guidance.mjs';
 
 async function readAccessToken(){
   if(process.stdin.isTTY)throw Error('BUSINESS_AUTH_STDIN_REQUIRED');
@@ -47,7 +48,8 @@ try{
 }catch(error){
   const raw=String(error?.message??'');
   console.error(JSON.stringify({event:setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
-    error:/^[A-Z][A-Z0-9_]{3,80}$/.test(raw)?raw:'BUSINESS_STARTUP_FAILED'}));
+    error:/^[A-Z][A-Z0-9_]{3,80}$/.test(raw)?raw:'BUSINESS_STARTUP_FAILED',
+    ...(nodeCommand?describeNodeCommandFailure(args[0],raw):{})}));
   if(app)try{await app.close();}catch{}
   process.exitCode=1;
 }

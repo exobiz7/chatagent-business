@@ -238,3 +238,14 @@ finally on success or failure. Logout cannot undo an already dispatched RPC.
 No cross-invocation credential storage, refresh, remote revocation or interactive
 login is implemented. The legacy password/refresh-token session is not accepted
 as an Essentials authority substitute. productRuntimeReady:false.
+
+### Node command failure guidance
+
+Enrollment/status failures retain the existing error and exit code, with a
+fixed reason, nextAction, automaticRetry:false and productRuntimeReady:false.
+Expired/invalid/missing sessions require the approved client; membership or
+organization denials require checking authorization, not bypassing it. An
+uncertain registration result requires node-status first and preservation of
+the original operation UUID. Guidance does not acquire credentials, perform
+login, retry commands or establish transport. It is not a proof of backend
+session status or an actual device connection.
