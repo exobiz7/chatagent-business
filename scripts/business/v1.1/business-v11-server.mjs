@@ -1,9 +1,25 @@
 #!/usr/bin/env node
-import {createEssentialsApplication,loadEssentialsConfig} from './essentials/application.mjs';
+import {createEssentialsApplication,loadEssentialsConfig,manageEssentialsNode} from './essentials/application.mjs';
 import {ESSENTIALS_RUNTIME_VERSION} from './runtime/runtime-health.mjs';
 import {setupEssentialsLocalState} from './essentials/setup-local-state.mjs';
 
-const args=process.argv.slice(2),setup=args[0]==='setup';
+async function readAccessToken(){
+  if(process.stdin.isTTY)throw Error('BUSINESS_AUTH_STDIN_REQUIRED');
+  const chunks=[];let size=0;
+  const timeout=setTimeout(()=>process.stdin.destroy(Error('BUSINESS_AUTH_INPUT_TIMEOUT')),10000);
+  try{
+    for await(const chunk of process.stdin){
+      size+=chunk.length;
+      if(size>16386)throw Error('BUSINESS_AUTH_INPUT_INVALID');
+      chunks.push(chunk);
+    }
+    const match=/^([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)(?:\r?\n)?$/.exec(Buffer.concat(chunks).toString('utf8'));
+    if(!match||match[1].length>16384)throw Error('BUSINESS_AUTH_INPUT_INVALID');
+    return match[1];
+  }finally{clearTimeout(timeout);}
+}
+
+const args=process.argv.slice(2),setup=args[0]==='setup',nodeCommand=['enroll','node-status'].includes(args[0]);
 let app;
 try{
   const config=loadEssentialsConfig(process.env.BUSINESS_ESSENTIALS_CONFIG);
@@ -11,6 +27,10 @@ try{
     if(args.length!==2)throw Error('BUSINESS_LOCAL_SETUP_ARGUMENTS_INVALID');
     const result=setupEssentialsLocalState(config.localRuntime,{nodeName:args[1]});
     console.log(JSON.stringify({event:'business_essentials_setup_complete',...result}));
+  }else if(nodeCommand){
+    if(args.length!==(args[0]==='enroll'?3:2))throw Error('BUSINESS_NODE_COMMAND_ARGUMENTS_INVALID');
+    const result=await manageEssentialsNode(config,{command:args[0],organizationSlug:args[1],operationId:args[2],accessToken:await readAccessToken()});
+    console.log(JSON.stringify({event:'business_essentials_'+(args[0]==='enroll'?'enroll_complete':'node_status'),...result}));
   }else{
     if(args.length)throw Error('BUSINESS_STARTUP_ARGUMENTS_INVALID');
     app=createEssentialsApplication(config);
@@ -26,7 +46,7 @@ try{
   }
 }catch(error){
   const raw=String(error?.message??'');
-  console.error(JSON.stringify({event:setup?'business_essentials_setup_failed':'business_essentials_start_failed',
+  console.error(JSON.stringify({event:setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
     error:/^[A-Z][A-Z0-9_]{3,80}$/.test(raw)?raw:'BUSINESS_STARTUP_FAILED'}));
   if(app)try{await app.close();}catch{}
   process.exitCode=1;

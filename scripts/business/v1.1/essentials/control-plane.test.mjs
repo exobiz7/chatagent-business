@@ -240,3 +240,39 @@ test('deadline covers unresponsive fetch and streamed bodies, including external
     sessionId:alice.claims.session_id,clientId,signal:AbortSignal.abort()}),/BUSINESS_BACKEND_UNAVAILABLE/);
   assert.equal(calls,0);
 });
+
+test('explicit personal node enrollment keeps approval and transport separate',async()=>{
+  const nodeId=uuid(101),operationId=uuid(100),nodeName='Personal runtime';
+  const input={nodeId,nodeName,operationId,organizationSlug:alice.authInfo.extra.organizationSlug};
+  const node={nodeId,nodeName,nodeType:'PERSONAL_NODE',ownedByCaller:true,sharedHostPowerEnabled:false,lifecycle:'PENDING'};
+  const requests=[];let lifecycle='PENDING',foreign=false,outage=false;
+  const session=create(async(url,init)=>{
+    const name=url.split('/').at(-1),args=JSON.parse(init.body);
+    requests.push(name);
+    assert.equal(init.headers.authorization,'Bearer '+alice.token);
+    assert.equal(init.redirect,'error');
+    if(name==='bc_schema_status')return json(schema(alice));
+    if(name==='bc_runtime_enroll'){
+      assert.deepEqual(args,{p_node_id:nodeId,p_node_name:nodeName,p_node_type:'PERSONAL_NODE',
+        p_operation_id:operationId,p_approve:false,p_shared_host_power_enabled:false});
+      return outage?json({message:'dependency unavailable'},503):json({...node,unexpectedToken:alice.token});
+    }
+    assert.equal(name,'bc_runtime_status');assert.deepEqual(args,{p_node_id:nodeId});
+    return json({...node,lifecycle,ownedByCaller:!foreign,unexpectedToken:alice.token});
+  }).forSession(alice.authInfo,alice.token);
+  await assert.rejects(()=>session.enrollPersonalNode({...input,organizationSlug:'wrong-org'}),/BUSINESS_CONTROL_CONTEXT_MISMATCH/);
+  assert.deepEqual(await session.authSession.rpc('bc_runtime_enroll',{}),{data:null,error:{message:'BUSINESS_RPC_NAME_INVALID'}});
+  assert.equal(requests.length,0);
+  const expected={...node,approvalRequired:true,transportConnected:false,ready:false,productRuntimeReady:false};
+  assert.deepEqual(await session.enrollPersonalNode(input),expected);
+  assert.deepEqual(requests,['bc_schema_status','bc_runtime_enroll','bc_runtime_status']);
+  lifecycle='APPROVED';
+  assert.deepEqual(await session.enrollPersonalNode(input),{...expected,lifecycle,approvalRequired:false});
+  assert.deepEqual(requests.slice(-2),['bc_runtime_enroll','bc_runtime_status']);
+  lifecycle='REVOKED';
+  assert.deepEqual(await session.personalNodeStatus(input),{...expected,lifecycle,approvalRequired:false});
+  foreign=true;await assert.rejects(()=>session.personalNodeStatus(input),/BUSINESS_RUNTIME_NODE_DENIED/);
+  outage=true;const before=requests.length;
+  await assert.rejects(()=>session.enrollPersonalNode(input),/BUSINESS_NODE_ENROLLMENT_UNCERTAIN/);
+  assert.deepEqual(requests.slice(before),['bc_runtime_enroll']);
+});

@@ -197,3 +197,31 @@ absence as `SQL NOT_EXECUTED`; CI invokes the required form without that option.
 Release still requires actual OAuth, each OS's file/state/secret/installation
 effects, a working authenticated outbound node connection, and the specified
 two-member/three-physical-computer workflow.
+
+### Personal node enrollment and approval status (macOS)
+
+After explicit local setup, the local owner can request enrollment with an
+access token from an approved OAuth client for this exact configured resource.
+The command requires the expected organization slug and an explicit UUID for
+idempotency. Supply the token through non-interactive stdin (max 16 KiB, one
+JWT); never put it in command arguments, environment, configuration or logs.
+
+- Command: `npm run --silent start:business:essentials -- enroll <organization-slug> <operation-uuid>`
+- Status: `npm run --silent start:business:essentials -- node-status <organization-slug>`
+
+The approved client must pipe the token to stdin; interactive OAuth token
+issuance and persistent credential integration are not provided by these commands.
+Do not use unrelated ChatGPT session tokens or password/refresh tokens.
+
+Enrollment uses the existing local identity and authenticated organization's
+personal-node RPC with approval and shared host power both disabled. An
+administrator must separately approve the node. The command reads fresh
+backend status rather than trusting a possibly stale idempotency receipt.
+PENDING, APPROVED and REVOKED are registration states, not device availability.
+The status RPC can renew the existing authorization lease/last-seen state for
+an approved owned node. It is not a passive database read.
+On an uncertain enrollment outcome, inspect node-status first; preserve the
+original operation UUID for any deliberate reconciliation. No automatic retry.
+Neither command starts a listener, establishes remote transport or activates
+the optional read provider. Both retain ready:false and productRuntimeReady:false.
+Actual OAuth issuance, remote transport and platform acceptance remain pending.

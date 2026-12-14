@@ -110,3 +110,28 @@ export function createEssentialsApplication(value){
   return createEssentialsMcpServer({issuer,resource:config.resource,instanceId:config.instanceId,
     verifier,controlPlane,localRuntime:assembly.localRuntime,port:config.port,allowedOrigins:config.allowedOrigins});
 }
+
+// Explicit local enrollment/status command. Uses the same exact-resource
+// verifier as the MCP server; no server or runtime is constructed.
+export async function manageEssentialsNode(value,{command,organizationSlug,operationId,accessToken}={}){
+  const config=parseEssentialsConfig(value);
+  if(process.platform!=='darwin'||typeof process.getuid!=='function')
+    throw Error('BUSINESS_NATIVE_ADAPTER_UNAVAILABLE');
+  if(process.getuid()===0)throw Error('BUSINESS_USER_SESSION_REQUIRED');
+  if(!config.localRuntime)throw Error('BUSINESS_LOCAL_SETUP_REQUIRED');
+  if(config.localRuntime.readProvider!==undefined)throw Error('BUSINESS_OPTIONAL_READ_PROVIDER_NOT_ACTIVATED');
+  if(!['enroll','node-status'].includes(command)||typeof organizationSlug!=='string'||
+    !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(organizationSlug)||
+    (command==='enroll'?(typeof operationId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(operationId)):operationId!==undefined))
+    throw Error('BUSINESS_NODE_COMMAND_ARGUMENTS_INVALID');
+  const nodeIdentity=loadRuntimeNodeIdentity(config.localRuntime.nodeIdentityPath);
+  const supabaseUrl=config.supabaseUrl.replace(/\/$/,''),issuer=supabaseUrl+'/auth/v1';
+  const authConfig={supabaseUrl,publishableKey:config.publishableKey,issuer,
+    resource:config.resource,clientIds:config.clientIds};
+  const controlPlane=createEssentialsControlPlane(authConfig);
+  const verifier=createEssentialsTokenVerifier({...authConfig,resolveActiveSession:controlPlane.resolveActiveSession});
+  const auth=await verifier.verifyAccessToken(accessToken);
+  const session=controlPlane.forSession(auth,accessToken);
+  const input={nodeId:nodeIdentity.nodeId,nodeName:nodeIdentity.nodeName,organizationSlug};
+  return command==='enroll'?session.enrollPersonalNode({...input,operationId}):session.personalNodeStatus(input);
+}

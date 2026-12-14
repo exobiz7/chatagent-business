@@ -94,8 +94,8 @@ export function createEssentialsControlPlane({
     return claims;
   }
 
-  async function rpc(accessToken,name,args={},externalSignal){
-    if(!RPCS.has(name))return failure('BUSINESS_RPC_NAME_INVALID');
+  async function rpc(accessToken,name,args={},externalSignal,personalEnrollment=false){
+    if(!RPCS.has(name)&&!(personalEnrollment&&name==='bc_runtime_enroll'))return failure('BUSINESS_RPC_NAME_INVALID');
     if(!record(args))return failure('BUSINESS_RPC_INPUT_INVALID');
     let requestBody;
     try{requestBody=JSON.stringify(args);}catch{return failure('BUSINESS_RPC_INPUT_INVALID');}
@@ -238,6 +238,46 @@ export function createEssentialsControlPlane({
       });
       return Object.freeze({nodes:Object.freeze(nodes),count:nodes.length,totalCount:data.count});
     }
+    // Local enrollment command only; never exposed as a generic MCP RPC.
+    function validatePersonalNode({nodeId,nodeName,organizationSlug}={}){
+      assertActive();
+      if(organizationSlug!==identity.organizationSlug)fail('BUSINESS_CONTROL_CONTEXT_MISMATCH');
+      if(typeof nodeId!=='string'||!UUID.test(nodeId)||typeof nodeName!=='string'||
+        !nodeName.trim()||nodeName!==nodeName.trim()||nodeName.length>128||
+        /[\x00-\x1f\x7f]/.test(nodeName))fail('BUSINESS_RUNTIME_INPUT_INVALID');
+    }
+    function personalNodeResult(data,{nodeId,nodeName}){
+      if(!record(data)||data.nodeId!==nodeId||data.nodeName!==nodeName||
+        data.nodeType!=='PERSONAL_NODE'||data.ownedByCaller!==true||
+        data.sharedHostPowerEnabled!==false||!['PENDING','APPROVED','REVOKED'].includes(data.lifecycle))
+        fail('BUSINESS_RUNTIME_NODE_DENIED');
+      return Object.freeze({nodeId,nodeName,nodeType:'PERSONAL_NODE',lifecycle:data.lifecycle,
+        ownedByCaller:true,sharedHostPowerEnabled:false,approvalRequired:data.lifecycle==='PENDING',
+        transportConnected:false,ready:false,productRuntimeReady:false});
+    }
+    async function personalNodeStatus(input){
+      validatePersonalNode(input);
+      await schemaStatus();
+      return personalNodeResult(await runtimeRegistry.status(input.nodeId),input);
+    }
+    async function enrollPersonalNode(input){
+      validatePersonalNode(input);
+      if(typeof input.operationId!=='string'||!UUID.test(input.operationId))fail('BUSINESS_RUNTIME_INPUT_INVALID');
+      await schemaStatus();
+      assertActive();
+      const {data,error}=await rpc(accessToken,'bc_runtime_enroll',{
+        p_node_id:input.nodeId,p_node_name:input.nodeName,p_node_type:'PERSONAL_NODE',
+        p_operation_id:input.operationId,p_approve:false,p_shared_host_power_enabled:false
+      },undefined,true);
+      if(error)fail(['BUSINESS_BACKEND_UNAVAILABLE','BUSINESS_CONTROL_RESPONSE_INVALID',
+        'BUSINESS_CONTROL_RESPONSE_TOO_LARGE'].includes(error.message)?
+        'BUSINESS_NODE_ENROLLMENT_UNCERTAIN':error.message);
+      // Idempotency receipts can predate approval/revocation. Read fresh status.
+      try{
+        personalNodeResult(data,input);
+        return await personalNodeStatus(input);
+      }catch{fail('BUSINESS_NODE_ENROLLMENT_STATUS_UNCONFIRMED');}
+    }
     async function getStatus(){
       const status=await schemaStatus();
       return Object.freeze({product:RUNTIME_HEALTH_PRODUCT,version:ESSENTIALS_RUNTIME_VERSION,
@@ -246,7 +286,7 @@ export function createEssentialsControlPlane({
         controlPlaneStatus:'AUTHENTICATED_RPC_READY',
         capabilities:Object.freeze({continuity:'CONFIGURED',runtimeRegistry:'CONFIGURED'})});
     }
-    return Object.freeze({authenticatedMemberKey,authSession,continuity,runtimeRegistry,getProfile,listNodes,getStatus,
+    return Object.freeze({authenticatedMemberKey,authSession,continuity,runtimeRegistry,getProfile,listNodes,getStatus,personalNodeStatus,enrollPersonalNode,
       authorizeProject:args=>authorization.authorize(args)});
   }
   return Object.freeze({resolveActiveSession,forSession});
