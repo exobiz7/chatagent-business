@@ -78,3 +78,46 @@ test('offline doctor distinguishes prepared local state from blockers without st
   for(const value of ['/synthetic','synthetic-public-config','91000000-0000-4000-8000-000000000101'])
     assert.ok(!run.stdout.includes(value));
 });
+
+test('runtime status observes matching instance only and never trusts stale or unowned state',
+  {skip:process.platform!=='darwin'||process.getuid()===0},()=>{
+  const entry=new URL('../business-v11-server.mjs',import.meta.url);
+  const app=new URL('./application.mjs',import.meta.url);
+  const identity=new URL('../control/runtime-node-identity.mjs',import.meta.url);
+  const root=fileURLToPath(new URL('../../../../',import.meta.url));
+  const script=[
+    "import assert from 'node:assert/strict';import {mock} from 'node:test';",
+    "const instanceId='91000000-0000-4000-8000-000000000001',config={instanceId,port:43210,localRuntime:{nodeIdentityPath:'/synthetic/node.json'}};",
+    "const forbidden=()=>assert.fail('UNEXPECTED_EFFECT');let mode,requests=0;",
+    "const loadEssentialsConfig=p=>{assert.equal(p,'synthetic-public-config');return config;};",
+    "const loadRuntimeNodeIdentity=p=>{assert.equal(p,config.localRuntime.nodeIdentityPath);if(mode==='identity-missing')throw Error('BUSINESS_NODE_NOT_ENROLLED');return {nodeId:instanceId};};",
+    "mock.module("+JSON.stringify(app.href)+",{cache:true,exports:{loadEssentialsConfig,createEssentialsApplication:forbidden,manageEssentialsNode:forbidden}});",
+    "mock.module("+JSON.stringify(identity.href)+",{cache:true,exports:{loadRuntimeNodeIdentity}});",
+    "assert.equal((await import("+JSON.stringify(app.href)+")).loadEssentialsConfig,loadEssentialsConfig);",
+    "assert.equal((await import("+JSON.stringify(identity.href)+")).loadRuntimeNodeIdentity,loadRuntimeNodeIdentity);",
+    "globalThis.fetch=async(url,options)=>{requests++;assert.equal(url,'http://127.0.0.1:43210/healthz');assert.equal(options.cache,'no-store');assert.equal(options.redirect,'error');assert.equal(options.method,'GET');if(mode==='unavailable')throw Error('synthetic unavailable');return new Response(JSON.stringify({product:'ChatAgent Business',version:'1.1.0-essentials',instanceId:mode==='mismatch'?'91000000-0000-4000-8000-000000000002':instanceId,ready:mode==='ready',fixture:false}),{headers:{'content-type':'application/json'}});};",
+    "process.argv=[process.execPath,'synthetic-entry','runtime-status'];",
+    "for(const step of ['ready','unavailable','not-ready','mismatch','identity-missing']){mode=step;process.exitCode=undefined;await import("+JSON.stringify(entry.href)+"+'?runtime-status-'+step);assert.equal(process.exitCode,2);}",
+    "assert.equal(requests,4);process.exitCode=0;"
+  ].join('\n');
+  const run=spawnSync(process.execPath,['--permission','--allow-fs-read='+root,
+    '--experimental-test-module-mocks','--input-type=module','-e',script],
+    {env:{BUSINESS_ESSENTIALS_CONFIG:'synthetic-public-config'},encoding:'utf8',timeout:5000});
+  assert.ifError(run.error);assert.equal(run.status,0,run.stderr);
+  const results=run.stdout.trim().split('\n').map(line=>JSON.parse(line));
+  const expected=[
+    ['READY','MATCHING_INSTANCE_RESPONDED','VALIDATED'],
+    ['RUNTIME_HEALTH_UNAVAILABLE','UNCONFIRMED','VALIDATED'],
+    ['RUNTIME_NOT_READY','MATCHING_INSTANCE_RESPONDED','VALIDATED'],
+    ['RUNTIME_HEALTH_INSTANCE_MISMATCH','UNCONFIRMED','VALIDATED'],
+    ['BUSINESS_NODE_IDENTITY_UNCONFIRMED','UNCONFIRMED','NOT_CHECKED']
+  ];
+  assert.equal(results.length,expected.length);
+  for(const [i,r] of results.entries()){
+    assert.equal(r.event,'business_essentials_runtime_status');
+    assert.deepEqual([r.reason,r.observation,r.localIdentity],expected[i]);
+    assert.equal(r.executionState,'UNCONFIRMED');assert.equal(r.processOwnership,'UNCONFIRMED');
+    assert.equal(r.ready,false);assert.equal(r.productRuntimeReady,false);
+  }
+  assert.ok(!run.stdout.includes('/synthetic'));assert.ok(!run.stdout.includes('91000000-'));
+});

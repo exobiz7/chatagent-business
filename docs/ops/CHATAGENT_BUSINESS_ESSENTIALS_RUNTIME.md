@@ -298,3 +298,18 @@ return the existing unavailable boundary before reading configuration.
 Exit 2 means the diagnostic is incomplete, not a failed service start. Both
 readiness flags remain false even when all three local readers succeed.
 This is not installed-package trust or runtime readiness verification.
+
+### Local runtime status (observation only)
+
+`npm run --silent start:business:essentials -- runtime-status` observes the
+configured macOS instance after local configuration and identity checks, using
+one bounded, uncached loopback health GET. A matching response (including
+reason READY) is not proof of process ownership, actual execution readiness,
+remote device identity or permission to start or stop. The report retains
+executionState:UNCONFIRMED, processOwnership:UNCONFIRMED, ready:false and
+productRuntimeReady:false; exit 2 denotes an unconfirmed diagnostic, not a
+failed service start. Windows/Linux retain the unavailable native adapter
+boundary. No service is started or stopped by this command.
+
+The focused macOS DEV mock-fetch test passed once (1/1 test, five synthetic
+scenarios, four mock requests, no skips); no live runtime was verified.
