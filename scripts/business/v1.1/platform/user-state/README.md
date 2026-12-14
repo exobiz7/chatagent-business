@@ -142,3 +142,34 @@ Official references:
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/)
 - [Apple FileManager directory lookup](https://developer.apple.com/documentation/foundation/filemanager/url(for:in:appropriatefor:create:))
 - [Node 24 filesystem APIs](https://nodejs.org/docs/latest-v24.x/api/fs.html)
+
+## Windows private-storage read-only snapshot
+
+The existing Windows state-directories target accepts an explicit
+--inspect-private-storage argument. The default no-argument location lookup
+is unchanged. This mode takes no caller-supplied path; it inspects only the
+existing LocalAppData base and fixed chatagent-business directory, not state
+records or credentials. No directory is created. The probe uses the ordinary
+current process user, rejects impersonation/elevation/enabled sensitive
+privileges, holds read-only directory handles without delete sharing, rejects
+reparse/offline/unsupported path metadata, requires local fixed NTFS with
+persistent ACLs, and checks the owner SID and DACL on the held base/root handles.
+The DACL policy deliberately accepts only simple allow ACEs for the current
+user and LocalSystem, including a user read grant; other principals (including
+Administrators), null/empty DACLs and unfamiliar ACEs are unconfirmed. This is
+a restrictive diagnostic policy, not a general effective-access calculation.
+A missing product directory is unconfirmed, not created or repaired.
+
+Output is a fixed diagnostic code, with stateInitialized, productStateWrites,
+ready and productRuntimeReady all false, including a matching snapshot.
+No path, SID, ACL or file content is returned by this mode. A zero exit code
+means the diagnostic report was emitted, not that initialization is authorized.
+Repeated handle checks do not prove atomic path/ACL stability; ancestor ACLs,
+child directories, executable provenance and future writes are not attested.
+The product setup UNSUPPORTED gate remains unchanged. No automatic invocation,
+installation, new config or permission change is introduced.
+
+Official contracts: GetTokenInformation, CreateFileW,
+GetFinalPathNameByHandleW, GetVolumeInformationByHandleW, GetSecurityInfo,
+GetSecurityDescriptorDacl and GetAce (Microsoft Win32 documentation).
+Native Windows compilation and execution are unverified in this DEV slice.

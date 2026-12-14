@@ -1,4 +1,4 @@
-// Path discovery only: current-user metadata, no creation or state-file access.
+// Default path discovery plus explicit read-only private storage inspection.
 // https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shgetknownfolderpath
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0601
@@ -19,6 +19,8 @@
 #include <cstdio>
 #include <cwchar>
 #include <string>
+#include "private-storage-policy.h"
+private_storage::Evidence inspectPrivateStorage(const wchar_t* folder);
 
 namespace {
 struct KnownPath {
@@ -40,7 +42,7 @@ std::string jsonString(const std::string& value) {
     return result;
 }
 
-bool query() {
+bool query(bool inspect) {
     KnownPath path;
     // No CREATE, INIT, DEFAULT_PATH or redirection override flags. A null token
     // selects the current user; DONT_VERIFY avoids checking folder existence.
@@ -48,6 +50,12 @@ bool query() {
         path.value == nullptr) return false;
     const std::size_t length = std::wcslen(path.value);
     if (length == 0 || length > 4096) return false;
+    if (inspect) {
+        const auto result = private_storage::outcome(inspectPrivateStorage(path.value));
+        const std::string output = "{\"schemaVersion\":1,\"scope\":\"WINDOWS_PRIVATE_STORAGE_SNAPSHOT\",\"status\":\"" +
+            std::string(result) + "\",\"stateInitialized\":false,\"productStateWrites\":false,\"ready\":false,\"productRuntimeReady\":false}\n";
+        return std::fwrite(output.data(), 1, output.size(), stdout) == output.size() && std::fflush(stdout) == 0;
+    }
     const int count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path.value,
         static_cast<int>(length), nullptr, 0, nullptr, nullptr);
     if (count <= 0) return false;
@@ -59,9 +67,10 @@ bool query() {
 }
 } // namespace
 
-int wmain(int argc, wchar_t**) {
+int wmain(int argc, wchar_t** argv) {
     try {
-        if (argc == 1 && _setmode(_fileno(stdout), _O_BINARY) != -1 && query()) return 0;
+        const bool inspect = argc == 2 && std::wcscmp(argv[1], L"--inspect-private-storage") == 0;
+        if ((argc == 1 || inspect) && _setmode(_fileno(stdout), _O_BINARY) != -1 && query(inspect)) return 0;
     } catch (...) {}
     std::fputs("BUSINESS_STATE_LOCATION_LOOKUP_FAILED\n", stderr);
     return 1;
