@@ -282,3 +282,19 @@ uncertain registration result requires node-status first and preservation of
 the original operation UUID. Guidance does not acquire credentials, perform
 login, retry commands or establish transport. It is not a proof of backend
 session status or an actual device connection.
+
+### Offline Essentials Doctor
+
+Run `npm run --silent start:business:essentials -- doctor` to inspect the
+configured local setup without starting the service. On macOS the existing
+public configuration, local node identity and workspace mapping readers are
+used in order. The report separates validated checks, the first blocker and
+checks not performed. BUSINESS_NODE_NOT_ENROLLED here means the local identity
+file is missing; it is not a backend enrollment or approval result.
+Audit/binding integrity, native helpers, isolated execution, authentication,
+approval and connection remain NOT_CHECKED. No credentials or integrity keys
+are opened, no state is repaired, and no service is contacted. Windows/Linux
+return the existing unavailable boundary before reading configuration.
+Exit 2 means the diagnostic is incomplete, not a failed service start. Both
+readiness flags remain false even when all three local readers succeed.
+This is not installed-package trust or runtime readiness verification.

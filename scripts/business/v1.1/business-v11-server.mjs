@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {describeLocalStartupStatus} from './essentials/local-startup-status.mjs';
+import {describeLocalStartupStatus,describeLocalDoctor} from './essentials/local-startup-status.mjs';
 import {ESSENTIALS_RUNTIME_VERSION} from './runtime/runtime-health.mjs';
 import {describeNodeCommandFailure} from './essentials/node-command-guidance.mjs';
 
@@ -19,10 +19,15 @@ async function readAccessToken(){
   }finally{clearTimeout(timeout);}
 }
 
-const args=process.argv.slice(2),setup=args[0]==='setup',nodeCommand=['enroll','node-status'].includes(args[0]),localStatus=args[0]==='local-status';
+const args=process.argv.slice(2),setup=args[0]==='setup',nodeCommand=['enroll','node-status'].includes(args[0]),localStatus=args[0]==='local-status',doctor=args[0]==='doctor';
 let app;
 try{
-  if(localStatus){
+  if(doctor){
+    if(args.length!==1)throw Error('BUSINESS_DOCTOR_ARGUMENTS_INVALID');
+    const result=await describeLocalDoctor({configurationPath:process.env.BUSINESS_ESSENTIALS_CONFIG});
+    console.log(JSON.stringify({event:'business_essentials_doctor',...result}));
+    process.exitCode=2;
+  }else if(localStatus){
     if(args.length!==1)throw Error('BUSINESS_LOCAL_STATUS_ARGUMENTS_INVALID');
     console.log(JSON.stringify({event:'business_essentials_local_status',
       ...describeLocalStartupStatus({configurationProvided:!!process.env.BUSINESS_ESSENTIALS_CONFIG})}));
@@ -79,7 +84,7 @@ try{
   }
 }catch(error){
   const raw=String(error?.message??'');
-  console.error(JSON.stringify({event:localStatus?'business_essentials_local_status_failed':setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
+  console.error(JSON.stringify({event:doctor?'business_essentials_doctor_failed':localStatus?'business_essentials_local_status_failed':setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
     error:/^[A-Z][A-Z0-9_]{3,80}$/.test(raw)?raw:'BUSINESS_STARTUP_FAILED',
     ...(nodeCommand?describeNodeCommandFailure(args[0],raw):{}),
     ...(!localStatus&&!nodeCommand&&['BUSINESS_ESSENTIALS_CONFIG_INVALID','BUSINESS_ESSENTIALS_CONFIG_UNSAFE'].includes(raw)?{
