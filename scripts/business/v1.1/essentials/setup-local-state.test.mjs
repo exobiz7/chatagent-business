@@ -158,3 +158,41 @@ test('macOS setup success exposes the existing enrollment and approval status co
     automaticEnrollment:false});
   assert.ok(!run.stdout.includes('synthetic-config'));
 });
+
+test('setup failure reports preserved local state and offline Doctor guidance without retry',
+  {skip:process.platform!=='darwin'},()=>{
+  const entry=new URL('../business-v11-server.mjs',import.meta.url);
+  const application=new URL('./application.mjs',import.meta.url);
+  const setupModule=new URL('./setup-local-state.mjs',import.meta.url);
+  const root=fileURLToPath(new URL('../../../../',import.meta.url));
+  const script=[
+    "import assert from 'node:assert/strict';import {mock} from 'node:test';",
+    "const config={localRuntime:Object.freeze({})};let error,loads=0,setups=0;",
+    "const forbidden=()=>assert.fail('UNEXPECTED_EFFECT');globalThis.fetch=forbidden;",
+    "const loadEssentialsConfig=p=>{assert.equal(p,'synthetic-config');loads++;return config;};",
+    "const setupEssentialsLocalState=(value,options)=>{assert.equal(value,config.localRuntime);assert.deepEqual(options,{nodeName:'Synthetic Mac'});setups++;throw Error(error);};",
+    "mock.module("+JSON.stringify(application.href)+",{cache:true,exports:{loadEssentialsConfig,createEssentialsApplication:forbidden,manageEssentialsNode:forbidden}});",
+    "mock.module("+JSON.stringify(setupModule.href)+",{cache:true,exports:{setupEssentialsLocalState}});",
+    "assert.equal((await import("+JSON.stringify(application.href)+")).loadEssentialsConfig,loadEssentialsConfig);",
+    "assert.equal((await import("+JSON.stringify(setupModule.href)+")).setupEssentialsLocalState,setupEssentialsLocalState);",
+    "process.argv=[process.execPath,'synthetic-entry','setup','Synthetic Mac'];",
+    "for(const [i,code] of ['BUSINESS_LOCAL_SETUP_INCOMPLETE','BUSINESS_LOCAL_SETUP_ALREADY_EXISTS','BUSINESS_LOCAL_SETUP_PARENT_UNSAFE'].entries()){error=code;process.exitCode=undefined;await import("+JSON.stringify(entry.href)+"+'?setup-failure-'+i);assert.equal(process.exitCode,1);}",
+    "assert.equal(loads,3);assert.equal(setups,3);process.exitCode=0;"
+  ].join('\n');
+  const run=spawnSync(process.execPath,['--permission','--allow-fs-read='+root,
+    '--experimental-test-module-mocks','--input-type=module','-e',script],
+    {env:{BUSINESS_ESSENTIALS_CONFIG:'synthetic-config'},encoding:'utf8',timeout:5000});
+  assert.ifError(run.error);assert.equal(run.status,0,run.stderr);
+  assert.equal(run.stdout,'');
+  const reports=run.stderr.trim().split('\n').filter(line=>line.startsWith('{')).map(line=>JSON.parse(line));
+  assert.equal(reports.length,3);
+  for(const [i,state] of ['PARTIAL_SETUP_REPORTED','EXISTING_STATE_UNVERIFIED'].entries()){
+    assert.deepEqual(reports[i],{event:'business_essentials_setup_failed',
+      error:i===0?'BUSINESS_LOCAL_SETUP_INCOMPLETE':'BUSINESS_LOCAL_SETUP_ALREADY_EXISTS',
+      localState:state,stateInitialized:null,automaticRetry:false,ready:false,productRuntimeReady:false,
+      nextAction:'Preserve existing local state and identity. Do not repeat setup, delete state or regenerate identity. Use the same public configuration for the offline Doctor; initialization and recovery readiness remain unverified.',
+      nextCommand:'npm run --silent start:business:essentials -- doctor'});
+  }
+  assert.deepEqual(reports[2],{event:'business_essentials_setup_failed',error:'BUSINESS_LOCAL_SETUP_PARENT_UNSAFE'});
+  assert.ok(!run.stderr.includes('synthetic-config'));assert.ok(!run.stderr.includes('Synthetic Mac'));
+});

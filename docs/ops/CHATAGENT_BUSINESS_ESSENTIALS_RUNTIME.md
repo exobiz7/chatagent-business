@@ -166,6 +166,18 @@ productRuntimeReady:false, with enrollmentRequired:true. Normal startup still
 opens state with initialize:false. OAuth, node registration/approval, native
 helper installation, Windows/Linux setup and remote connection remain required.
 
+If setup reports `BUSINESS_LOCAL_SETUP_INCOMPLETE` or
+`BUSINESS_LOCAL_SETUP_ALREADY_EXISTS`, the CLI returns
+`PARTIAL_SETUP_REPORTED` or `EXISTING_STATE_UNVERIFIED`, respectively, with
+stateInitialized:null, automaticRetry:false, ready:false and
+productRuntimeReady:false. Preserve existing local state and identity; do not
+repeat setup, delete state or regenerate identity. Use the same public
+configuration for the read-only offline Doctor command below. This guidance
+does not run Doctor automatically or perform installation, update or recovery.
+The focused macOS DEV synthetic test passed 1/1 (three cases, no failures or
+skips); actual recovery and update rollback remain unverified. Windows/Linux
+write boundaries remain unchanged.
+
 Each file/process request validates the current project policy and fresh node
 state. Local effects are restricted to this approved, owned `PERSONAL_NODE`.
 Another node ID is rejected, never interpreted as a path on this host. The
