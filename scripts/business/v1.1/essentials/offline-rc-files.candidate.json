@@ -1,0 +1,136 @@
+{
+  "product": "chatagent-business-essentials",
+  "baselineCommit": "bc9ec90129b48497349e6c48fa7c1ad3b21ad945",
+  "scope": "INTERNAL_RC_OFFLINE_DIAGNOSTIC_ONLY",
+  "status": "CANDIDATE_INCOMPLETE",
+  "purpose": "Declarative source inclusion boundary only. Not a package manifest, installer input, runtime entrypoint, executable file set, or authorization to copy, install, execute or release.",
+  "packageAssemblyAllowed": false,
+  "runnablePayloadVerified": false,
+  "productRuntimeReady": false,
+  "installationAllowed": false,
+  "node": {
+    "policy": "EXISTING_NODE_INTERNAL_RC_ONLY",
+    "engines": ">=24.15.0 <25",
+    "bundle": false,
+    "teamReleasePolicy": "UNDECIDED",
+    "actualTargetNodeVerified": false
+  },
+  "evidence": {
+    "releasePlan": "docs/approved/CHATAGENT_BUSINESS_ESSENTIALS_RELEASE_PLAN_20261212.md",
+    "requirements": [
+      "R4 line 225 excluded effects must not be reachable through product wiring",
+      "E3 / G6 user-scope installation, state separation and verified release configuration"
+    ],
+    "priorDoctorCheckpoint": "64998ce022043354887375450aecc2a854860cc1",
+    "priorDoctorEvidence": "Existing 5/5 synthetic scenarios; not an installed product or actual state acceptance.",
+    "priorCatalogCheckpoint": "bc9ec90129b48497349e6c48fa7c1ad3b21ad945",
+    "dependencyEvidence": "docs/verification/v1.1/E3_APPLICATION_OPTIONAL_READ_CHECKPOINT_20261213.json",
+    "dependencyEvidenceScope": "Historical isolated application dependency installation only. Not an approved offline RC dependency payload.",
+    "nativeReadEvidence": "docs/verification/v1.1/E3_NATIVE_READ_CHAIN_RECOVERY_20261213.json",
+    "verification": "Existing source and historical evidence only; no new enumeration, dependency installation, test or runtime execution."
+  },
+  "diagnosticBoundary": {
+    "existingEntry": "scripts/business/v1.1/business-v11-server.mjs",
+    "intendedCommands": [
+      "local-status",
+      "doctor"
+    ],
+    "note": "These are the existing branches under review, not an enforced command allowlist. The shared CLI also contains other command branches. No new launcher or entrypoint is declared.",
+    "macos": "Ordinary-user configured Doctor may read validated public config, existing identity and mapping only; all other prerequisites remain unchecked.",
+    "windows": "Existing Doctor returns native-adapter unavailable before loading local configuration or state.",
+    "linux": "Existing Doctor returns native-adapter unavailable before loading local configuration or state.",
+    "noActualTargetAcceptance": true
+  },
+  "confirmedSourceCandidates": [
+    {
+      "path": "scripts/business/v1.1/business-v11-server.mjs",
+      "role": "Existing CLI; other dynamic command branches retained in source; not an isolation boundary or complete runnable payload."
+    },
+    {
+      "path": "scripts/business/v1.1/essentials/local-startup-status.mjs",
+      "role": "Existing local-status and offline Doctor branching and reports."
+    },
+    {
+      "path": "scripts/business/v1.1/platform/runtime-platform.mjs",
+      "role": "Existing platform and architecture checks."
+    },
+    {
+      "path": "scripts/business/v1.1/runtime/runtime-health.mjs",
+      "role": "Static CLI dependency for existing version constant; module also contains health probe code, not invoked by Doctor."
+    },
+    {
+      "path": "scripts/business/v1.1/essentials/node-command-guidance.mjs",
+      "role": "Static CLI dependency; presentation-only error guidance."
+    },
+    {
+      "path": "scripts/business/v1.1/essentials/public-config.mjs",
+      "role": "Existing read-only public config reader and strict schema; requires pinned Zod."
+    },
+    {
+      "path": "scripts/business/v1.1/essentials/optional-read-config.mjs",
+      "role": "Pure optional-provider config validation; does not activate provider."
+    },
+    {
+      "path": "LICENSE",
+      "role": "Existing program license; no execution role."
+    }
+  ],
+  "heldRequiredFiles": [
+    {
+      "path": "scripts/business/v1.1/control/runtime-node-identity.mjs",
+      "reason": "Required for configured macOS Doctor, but reader shares module with identity creation; source only, no identity data. Admission boundary not resolved."
+    },
+    {
+      "path": "scripts/business/v1.1/runtime/local-workspace-registry.mjs",
+      "reason": "Required for configured macOS Doctor with initialize:false; same module contains state mutation and legacy Git remote verification via spawnSync. Doctor's current read path does not call them; exclusion/admission unresolved."
+    },
+    {
+      "path": "package.json",
+      "reason": "Shared development/product configuration is evidence for Node and dependency versions, not approved as an offline RC-specific package manifest."
+    },
+    {
+      "path": "package-lock.json",
+      "reason": "Shared full dependency lock is evidence only; offline diagnostic-specific dependency inclusion and license/metadata boundary not finalized."
+    }
+  ],
+  "heldDependencyRequirements": [
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "reason": "Direct public-config dependency. Existing Node does not provide it; approved exact installed files and target resolution for this candidate are not established. No dependency files included by this declaration."
+    }
+  ],
+  "excludedFromThisCandidate": {
+    "programScopes": [
+      "normal service assembly and registration",
+      "OAuth, control plane and authenticated transport",
+      "runtime status network observation and lifecycle control modules",
+      "setup and installation modules",
+      "MCP catalog, dispatcher and effect service modules",
+      "historical candidate catalog and excluded HOST_USER, built-in Git/GitHub, move/delete implementations",
+      "optional read provider assembly and native execution",
+      "package preflight fixtures, tests, build scripts, CI and development evidence"
+    ],
+    "actualData": [
+      "device identity and instance ID records",
+      "workspace mapping and revisions",
+      "audit and process binding records and keys",
+      "actual public configuration and user settings",
+      "credentials, tokens, secret store contents",
+      "user project files"
+    ],
+    "nativeHelpers": {
+      "included": [],
+      "reason": "Offline Doctor does not execute native helpers. No OS helper binary is approved by this declaration.",
+      "macos": "Existing Create/Replace/Mkdir contracts and historical read fixture evidence do not establish installed acceptance.",
+      "windows": "Native read/state source exists; write/secret/install acceptance unverified.",
+      "linux": "Native read and XDG evidence exists; write/secret/install acceptance unverified."
+    },
+    "note": "Program files outside this offline diagnostic candidate are not deleted or removed from the required full-product release scope."
+  },
+  "blockingPrerequisites": [
+    "Establish a safe admission boundary for the shared Identity and Mapping reader modules, particularly the legacy Git verification and state mutation code, without changing existing diagnostic behavior or product authorization.",
+    "Establish the exact diagnostic dependency payload for pinned Zod using existing lock evidence without changing the shared package manifest or lockfile.",
+    "Confirm the existing CLI candidate is not mistaken for a complete executable or independently enforced diagnostic-only distribution. No packaging, installation or execution approval is implied."
+  ]
+}
