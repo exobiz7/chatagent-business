@@ -1,8 +1,8 @@
 import {z} from 'zod';
-import {candidateTools} from '../bs0-tool-catalog.mjs';
+import {approvedCandidateTools as candidateTools} from './tool-definitions.mjs';
 
 // A fixed product surface, independent of the larger historical candidate set.
-// Importing that catalog imports schema definitions, never effect services.
+// Import only approved schema definitions, never effect services.
 const NAMES=Object.freeze([
   'business_get_status','member_get_profile','runtime_list_nodes',
   'runtime_map_project','runtime_unmap_project',

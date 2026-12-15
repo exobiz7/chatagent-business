@@ -28,8 +28,8 @@ assert.deepEqual(stop.annotations,{readOnlyHint:false,destructiveHint:true,openW
 const startJson=JSON.stringify(start.inputSchema),statusJson=JSON.stringify(status.inputSchema),readJson=JSON.stringify(read.inputSchema),stopJson=JSON.stringify(stop.inputSchema);
 for(const text of [startJson,statusJson,readJson,stopJson])assert.doesNotMatch(text,/memberId|userId|ownerId|pid/i);
 assert.match(statusJson,/processId/);assert.match(readJson,/processId/);assert.match(stopJson,/processId/);
-assert.match(readFileSync(`${repo}/scripts/business/v1.1/bs0-tool-catalog.mjs`,'utf8'),/maxBytes:z\.number\(\)\.int\(\)\.min\(1\)\.max\(524288\)/);
-assert.match(readFileSync(`${repo}/scripts/business/v1.1/bs0-tool-catalog.mjs`,'utf8'),/waitMs:z\.number\(\)\.int\(\)\.min\(0\)\.max\(30000\)/);
+assert.match(readFileSync(`${repo}/scripts/business/v1.1/essentials/tool-definitions.mjs`,'utf8'),/maxBytes:z\.number\(\)\.int\(\)\.min\(1\)\.max\(524288\)/);
+assert.match(readFileSync(`${repo}/scripts/business/v1.1/essentials/tool-definitions.mjs`,'utf8'),/waitMs:z\.number\(\)\.int\(\)\.min\(0\)\.max\(30000\)/);
 assert.match(readFileSync(`${repo}/scripts/business/v1.1/bs0-tool-catalog.mjs`,'utf8'),/Project-relative working directory inside the mapped project/);
 
 assert.match(service,/authorizeProject/);assert.match(service,/resolveBusinessRuntimeRoute/);

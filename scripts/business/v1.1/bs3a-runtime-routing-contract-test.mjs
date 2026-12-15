@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 
 const repo=fileURLToPath(new URL('../../../',import.meta.url));
 const manifest=JSON.parse(readFileSync(`${repo}/docs/verification/v1.1/B_S0_PERSONAL_DONOR_MANIFEST.json`,'utf8'));
-const catalog=readFileSync(`${repo}/scripts/business/v1.1/bs0-tool-catalog.mjs`,'utf8');
+const catalog=readFileSync(`${repo}/scripts/business/v1.1/essentials/tool-definitions.mjs`,'utf8');
 const mapping=readFileSync(`${repo}/scripts/business/v1.1/runtime/local-workspace-registry.mjs`,'utf8');
 const mappingService=readFileSync(`${repo}/scripts/business/v1.1/runtime/business-runtime-mapping-service.mjs`,'utf8');
 const router=readFileSync(`${repo}/scripts/business/v1.1/runtime/business-runtime-router.mjs`,'utf8');

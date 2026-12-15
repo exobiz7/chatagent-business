@@ -29,7 +29,8 @@ assert.equal(frozen['scripts/l1/durable-host-processes.mjs'],manifest.core['scri
 const durable=text('scripts/l1/durable-host-processes.mjs');
 const runner=text('scripts/l1/durable-process-runner.mjs');
 const brokerServer=text('scripts/l1/broker-server.mjs');
-const catalog=text('scripts/business/v1.1/bs0-tool-catalog.mjs');
+const catalog=text('scripts/business/v1.1/essentials/tool-definitions.mjs');
+const historicalCatalog=text('scripts/business/v1.1/bs0-tool-catalog.mjs');
 
 for(const token of ['reserveAction','bindAction','runnerStartToken','RECOVERY_REQUIRED','MAX_RUNNING=4','MAX_READ=16384','MAX_OUTPUT=1024*1024'])
   assert.match(durable,new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
@@ -43,8 +44,8 @@ assert.match(brokerServer,/L1_DURABLE_PROCESS_ENABLED/);
 assert.match(brokerServer,/\["start","status","read","input","stop"\]/);
 
 for(const name of ['process_start_host','process_get_status','process_read_output','process_terminate_job'])
-  assert.match(catalog,new RegExp(`def\\('${name}'`));
-assert.match(catalog,/process_start_host'[\s\S]*destructiveHint:true,openWorldHint:true/);
+  assert.match(name==='process_start_host'?historicalCatalog:catalog,new RegExp(`def\\('${name}'`));
+assert.match(historicalCatalog,/process_start_host'[\s\S]*destructiveHint:true,openWorldHint:true/);
 assert.match(catalog,/process_read_output'[\s\S]*maxBytes:z\.number\(\)\.int\(\)\.min\(1\)\.max\(524288\)/);
 assert.match(catalog,/process_read_output'[\s\S]*waitMs:z\.number\(\)\.int\(\)\.min\(0\)\.max\(30000\)/);
 
