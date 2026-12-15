@@ -20,9 +20,18 @@ async function readAccessToken(){
 }
 
 const args=process.argv.slice(2),setup=args[0]==='setup',nodeCommand=['enroll','node-status'].includes(args[0]),localStatus=args[0]==='local-status',doctor=args[0]==='doctor',runtimeStatus=args[0]==='runtime-status';
+const lifecycleCommand=['start','stop'].includes(args[0]);
 let app;
 try{
-  if(runtimeStatus){
+  if(lifecycleCommand){
+    if(args.length!==1)throw Error('BUSINESS_LOCAL_LIFECYCLE_ARGUMENTS_INVALID');
+    const {describeLocalRuntimeStatus}=await import('./essentials/local-runtime-status.mjs');
+    const {describeLocalLifecycleDecision}=await import('./essentials/local-lifecycle-guard.mjs');
+    const status=await describeLocalRuntimeStatus({configurationPath:process.env.BUSINESS_ESSENTIALS_CONFIG});
+    console.log(JSON.stringify({event:'business_essentials_lifecycle_blocked',
+      ...describeLocalLifecycleDecision(args[0],status)}));
+    process.exitCode=2;
+  }else if(runtimeStatus){
     if(args.length!==1)throw Error('BUSINESS_RUNTIME_STATUS_ARGUMENTS_INVALID');
     const {describeLocalRuntimeStatus}=await import('./essentials/local-runtime-status.mjs');
     const result=await describeLocalRuntimeStatus({configurationPath:process.env.BUSINESS_ESSENTIALS_CONFIG});
@@ -90,7 +99,7 @@ try{
   }
 }catch(error){
   const raw=String(error?.message??'');
-  console.error(JSON.stringify({event:runtimeStatus?'business_essentials_runtime_status_failed':doctor?'business_essentials_doctor_failed':localStatus?'business_essentials_local_status_failed':setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
+  console.error(JSON.stringify({event:lifecycleCommand?'business_essentials_lifecycle_failed':runtimeStatus?'business_essentials_runtime_status_failed':doctor?'business_essentials_doctor_failed':localStatus?'business_essentials_local_status_failed':setup?'business_essentials_setup_failed':nodeCommand?'business_essentials_node_command_failed':'business_essentials_start_failed',
     error:/^[A-Z][A-Z0-9_]{3,80}$/.test(raw)?raw:'BUSINESS_STARTUP_FAILED',
     ...(nodeCommand?describeNodeCommandFailure(args[0],raw):{}),
     ...(!localStatus&&!nodeCommand&&['BUSINESS_ESSENTIALS_CONFIG_INVALID','BUSINESS_ESSENTIALS_CONFIG_UNSAFE'].includes(raw)?{

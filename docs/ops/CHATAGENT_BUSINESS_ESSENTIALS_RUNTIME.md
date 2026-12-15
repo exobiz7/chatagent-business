@@ -313,3 +313,21 @@ boundary. No service is started or stopped by this command.
 
 The focused macOS DEV mock-fetch test passed once (1/1 test, five synthetic
 scenarios, four mock requests, no skips); no live runtime was verified.
+
+### Local Start/Stop safety decision (no execution control)
+
+Explicit `start` and `stop` arguments use the existing runtime-status
+observation and return `business_essentials_lifecycle_blocked` with exit 2.
+A matching READY or NOT READY response blocks a duplicate start; no response
+or an unconfirmed identity does not establish exclusive launch ownership.
+Stop remains blocked without verified process ownership. Health observations
+alone never authorize either effect. Every decision retains allowed:false,
+executionState:UNCONFIRMED, processOwnership:UNCONFIRMED, ready:false and
+productRuntimeReady:false. Windows/Linux retain the unavailable boundary.
+The existing foreground entry point and its endpoint claim are unchanged.
+
+The focused macOS DEV synthetic suite passed 2/2 tests (16 decision cases and
+four mocked CLI cases, no failures or skips). No live service, network,
+exclusive launch reservation or actual process ownership was verified; no
+start/stop effect is implemented by this guard. Installed Start/Stop remains
+incomplete and must not be treated as product readiness.
