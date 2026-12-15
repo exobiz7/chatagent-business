@@ -43,7 +43,7 @@ export async function describeLocalDoctor({configurationPath}={}){
     return report('BUSINESS_ESSENTIALS_CONFIG_INVALID','Prepare the documented public configuration.');
   }
   let loadEssentialsConfig;
-  try{({loadEssentialsConfig}=await import('./application.mjs'));}
+  try{({loadEssentialsConfig}=await import('./public-config.mjs'));}
   catch{return report('BUSINESS_DOCTOR_DEPENDENCIES_UNAVAILABLE','Check the installed product dependencies; no installation or repair was attempted.');}
   let config;
   try{config=loadEssentialsConfig(configurationPath);checks.configuration='VALIDATED';}

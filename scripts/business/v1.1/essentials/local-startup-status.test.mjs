@@ -34,6 +34,7 @@ test('offline doctor distinguishes prepared local state from blockers without st
   {skip:process.platform!=='darwin'||process.getuid()===0},()=>{
   const entry=new URL('../business-v11-server.mjs',import.meta.url);
   const app=new URL('./application.mjs',import.meta.url);
+  const configReader=new URL('./public-config.mjs',import.meta.url);
   const identity=new URL('../control/runtime-node-identity.mjs',import.meta.url);
   const mapping=new URL('../runtime/local-workspace-registry.mjs',import.meta.url);
   const root=fileURLToPath(new URL('../../../../',import.meta.url));
@@ -45,10 +46,11 @@ test('offline doctor distinguishes prepared local state from blockers without st
     "const loadEssentialsConfig=p=>{assert.equal(p,'synthetic-public-config');calls.config++;if(mode==='unsafe-config')throw Error('BUSINESS_ESSENTIALS_CONFIG_UNSAFE');return {localRuntime};};",
     "const loadRuntimeNodeIdentity=p=>{assert.equal(p,localRuntime.nodeIdentityPath);calls.identity++;if(mode==='missing-identity')throw Error('BUSINESS_NODE_NOT_ENROLLED');return {nodeId:id};};",
     "class LocalWorkspaceRegistry{constructor(options){assert.deepEqual(options,{stateDir:localRuntime.mappingStateDir,nodeId:id,workspaceRoots:localRuntime.workspaceRoots,initialize:false});calls.mapping++;}read(){if(mode==='missing-mapping')throw Error('BUSINESS_LOCAL_STATE_NOT_INITIALIZED');return {};}}",
-    "mock.module("+JSON.stringify(app.href)+",{cache:true,exports:{loadEssentialsConfig,createEssentialsApplication:forbidden,manageEssentialsNode:forbidden}});",
+    "mock.module("+JSON.stringify(configReader.href)+",{cache:true,exports:{loadEssentialsConfig}});",
+    "mock.module("+JSON.stringify(app.href)+",{cache:true,exports:{loadEssentialsConfig:forbidden,createEssentialsApplication:forbidden,manageEssentialsNode:forbidden}});",
     "mock.module("+JSON.stringify(identity.href)+",{cache:true,exports:{loadRuntimeNodeIdentity}});",
     "mock.module("+JSON.stringify(mapping.href)+",{cache:true,exports:{LocalWorkspaceRegistry}});",
-    "assert.equal((await import("+JSON.stringify(app.href)+")).loadEssentialsConfig,loadEssentialsConfig);",
+    "assert.equal((await import("+JSON.stringify(configReader.href)+")).loadEssentialsConfig,loadEssentialsConfig);",
     "assert.equal((await import("+JSON.stringify(identity.href)+")).loadRuntimeNodeIdentity,loadRuntimeNodeIdentity);",
     "assert.equal((await import("+JSON.stringify(mapping.href)+")).LocalWorkspaceRegistry,LocalWorkspaceRegistry);",
     "globalThis.fetch=forbidden;process.argv=[process.execPath,'synthetic-entry','doctor'];",
