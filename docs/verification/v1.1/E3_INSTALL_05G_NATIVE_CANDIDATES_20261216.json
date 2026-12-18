@@ -1,0 +1,97 @@
+{
+  "task": "E3-INSTALL-05G",
+  "status": "CANDIDATE_BUILT_STATIC_ONLY",
+  "commit": "be18cf22652abc80a57a0bb17c5afbec0a4eae0e",
+  "branch": "work/business-essentials-recovery-20261213",
+  "toolchain": {
+    "compiler": "/Library/Developer/CommandLineTools/usr/bin/clang",
+    "compilerVersionFromPriorReceipt": "Apple clang 21.0.0 (clang-2100.4.1.1)",
+    "sdk": "/Library/Developer/CommandLineTools/SDKs/MacOSX27.2.sdk",
+    "arch": "arm64",
+    "deploymentTarget": "27.2"
+  },
+  "output": ".e3-install-05g-native-candidates-20261216-a42518de/",
+  "sourceMatch": 4,
+  "sourceUnchanged": 4,
+  "attempts": 4,
+  "candidates": [
+    {
+      "name": "native-create-excl",
+      "source": "scripts/l1/native-create-excl.c",
+      "sourceGitBlob": "cae84e4c76e0e5309df186c201b9e402988a6cbe",
+      "sourceSha256": "63a29dd94df7ba4b7da4f70d67d2f03000db88b1908d7f5af312bf47a100af80",
+      "bytes": 34768,
+      "sha256": "664050f7425e6801392ea0adb5f3ca8ca8316c675cbf83aaaa684d982d5baccb",
+      "format": "Mach-O 64-bit executable",
+      "architecture": "arm64",
+      "minMacOS": "27.2.0",
+      "sdk": "27.2.0",
+      "linkerCodeSignatureCommand": true,
+      "compileExit": 0,
+      "executed": false
+    },
+    {
+      "name": "native-replace-cas",
+      "source": "scripts/l1/native-replace-cas.c",
+      "sourceGitBlob": "641a1f8add7433050bf328c07beb53aaabc61029",
+      "sourceSha256": "6d8758440355b91b284b7204664514f93db78e63bfb51f69400b22c960c7a665",
+      "bytes": 36672,
+      "sha256": "8cd31ccb1fbba1ddff62d59e85b510713d37dc579d700ebea0c6f54448e4c2d8",
+      "format": "Mach-O 64-bit executable",
+      "architecture": "arm64",
+      "minMacOS": "27.2.0",
+      "sdk": "27.2.0",
+      "linkerCodeSignatureCommand": true,
+      "compileExit": 0,
+      "executed": false
+    },
+    {
+      "name": "native-mkdir-excl",
+      "source": "scripts/business/native-mkdir-excl.c",
+      "sourceGitBlob": "4a35252829bdfbe0ff121306e559014fa2cb8e18",
+      "sourceSha256": "32dc7448a572b5dbdc9948d6f25f6d37c05ba67a4cfe517839c76a9f7edc3004",
+      "bytes": 34688,
+      "sha256": "a477567729f6ed649d8ab95d3ca40195067f7f57532745f917ff4bb8ba9033da",
+      "format": "Mach-O 64-bit executable",
+      "architecture": "arm64",
+      "minMacOS": "27.2.0",
+      "sdk": "27.2.0",
+      "linkerCodeSignatureCommand": true,
+      "compileExit": 0,
+      "executed": false
+    },
+    {
+      "name": "native-keychain-secret",
+      "source": "scripts/business/v1.1/control/native-keychain-secret.c",
+      "sourceGitBlob": "6e49e78d21bae1207c48d7b3b03d4e20876ef27d",
+      "sourceSha256": "9cac289dac32a9eac2dfcb945bf8ee77f7fcfa781267582dd9062fe4754e317c",
+      "bytes": 36328,
+      "sha256": "dd25a07b67516c92d63266cc2fa5707e70a8fbe05c1471bfc3df5b89f44ffccb",
+      "format": "Mach-O 64-bit executable",
+      "architecture": "arm64",
+      "minMacOS": "27.2.0",
+      "sdk": "27.2.0",
+      "linkerCodeSignatureCommand": true,
+      "compileExit": 0,
+      "executed": false
+    }
+  ],
+  "scope": {
+    "directBuildOwnerApproved": true,
+    "osEnforcedIsolation": false,
+    "candidateExecuted": false,
+    "normalInventoryApproved": false,
+    "installationApproved": false,
+    "distributionApproved": false,
+    "separateSigningPerformed": false
+  },
+  "recordType": "PORTABLE_NON_SENSITIVE_HANDOFF_EVIDENCE",
+  "originalReceiptRelativePath": ".e3-install-05g-native-candidates-20261216-a42518de/candidate-build-receipt.json",
+  "evidencePolicy": {
+    "binaryFilesLocalDevOnly": true,
+    "notAnInstallationInventory": true,
+    "notIndependentApproval": true,
+    "notRuntimeValidation": true,
+    "note": "Recorded build evidence; no re-build or candidate execution at handoff. LC_CODE_SIGNATURE only records a linker load command, not formal signing approval."
+  }
+}
